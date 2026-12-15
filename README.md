@@ -25,6 +25,7 @@ index.html                         빌드 결과물. 이 파일이 아티팩트�
 original/merry-village-original.html  원본 사이트를 그대로 받은 파일 (수정하지 않는다)
 tools/build.py                     원본에 패치를 적용해 index.html을 만드는 스크립트
 tools/test-room-shim.js            로컬에서 탭 두 개로 동시 접속을 시험하는 가짜 room
+.github/workflows/build.yml       main에 합쳐질 때 index.html을 자동으로 빌드하는 GitHub Actions
 ```
 
 원본은 three.js와 게임 코드가 한 HTML에 압축되어 있다. 직접 고치기 어려워서
@@ -49,6 +50,32 @@ tools/test-room-shim.js            로컬에서 탭 두 개로 동시 접속을 
    브라우저에서 http://localhost:8765 를 연다. 동시 접속을 시험하려면 탭 두 개를 열고,
    각 탭의 개발자 도구 콘솔에 `tools/test-room-shim.js` 내용을 붙여 넣은 뒤(언어 선택 전에) 입장한다.
 4. 변경을 커밋하고 Pull Request를 연다. 아티팩트 게시는 저장소 관리자가 한다.
+
+> `index.html`은 직접 고치지 않는다. 빌드할 때마다 새로 만들어져 직접 고친 내용이 사라진다.
+
+### 웹에서 바로 고치기 (설치 없이)
+
+간단한 문구 수정은 GitHub 웹에서 해도 된다.
+
+1. 저장소에서 `tools/build.py`를 열고 연필 아이콘(Edit)을 누른다.
+2. 고친 뒤 **Commit changes** → "Create a new branch"를 고르고 **Propose changes**를 누른다.
+3. **Create pull request**로 PR을 연다.
+
+빌드는 GitHub이 대신 한다(아래 자동 빌드).
+
+### 자동 빌드 (GitHub Actions)
+
+`.github/workflows/build.yml`이 `tools/build.py`나 `original/`이 바뀔 때 실행된다.
+
+- **Pull Request**: 빌드가 되는지 검사한다. 실패하면 PR에 빨간 X가 뜨고, Actions 탭 로그에서 원인을 볼 수 있다
+  (대개 `sub()`의 찾을 문자열이 원본에 없거나 여러 번 있는 경우).
+- **main에 합쳐지면**: 빌드한 `index.html`을 main에 "자동 빌드" 커밋으로 올린다.
+- Actions 탭의 "Build index.html" → **Run workflow**로 직접 실행할 수도 있다.
+
+### 게임(아티팩트)에 반영
+
+claude.ai 아티팩트는 GitHub과 자동으로 연결돼 있지 않다. main이 바뀌면 저장소 관리자가
+최신 `index.html`을 같은 아티팩트에 다시 게시한다. 링크는 그대로라 새로고침하면 된다.
 
 ## 알려진 제약
 

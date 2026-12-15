@@ -1,0 +1,61 @@
+# tools/build.py나 원본이 바뀌면 index.html을 자동으로 다시 만든다.
+# - Pull Request: 빌드가 되는지만 검사한다 (실패하면 PR에 빨간 X).
+# - main에 합쳐지면: 빌드한 index.html을 main에 자동으로 커밋한다.
+name: Build index.html
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/build.py"
+      - "original/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "tools/build.py"
+      - "original/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build
+        run: python3 tools/build.py
+
+      - name: Check page scripts parse
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+            let m, n = 0;
+            while ((m = re.exec(html))) { new Function(m[1]); n++; }
+            console.log("scripts OK:", n);
+          '
+
+      - name: Commit index.html
+        if: github.event_name != 'pull_request'
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "index.html 변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "자동 빌드: index.html (${GITHUB_SHA::7})"
+          git push
