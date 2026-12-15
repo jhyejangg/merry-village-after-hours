@@ -76,6 +76,10 @@ app = sub(app, '김생크림이 자동으로 답해 주는 1인용 게임이야.
 app = sub(app, '김생크림에게 초를 꽂거나', '김생크림이나 친구에게 초를 꽂거나')
 app = sub(app, '나가기 전에 저장해 둬.</p>', '나가기 전에 저장해 둬.</p><p><b>05　말풍선으로 수다</b><br>말하기 버튼이나 Enter를 누르고 한 줄을 보내면 내 케이크 머리 위에 5초 동안 떠.</p>')
 
+# DJ 안내 바 (이재춘): 방 화면을 그릴 때마다 window.mvDJ(2층인지, 한국어인지, 장르, BPM)를 부른다.
+# 실제 코드는 tools/djbar.html. 한국어판은 1, 영어판은 0을 넘긴다(아래 EN 부분에서 바꾼다).
+app = sub(app, '"groove"):"";', '"groove"):"";window.mvDJ&&window.mvDJ(e,1,Un.toUpperCase(),ho());')
+
 KO = app
 
 # ---------- English copy ----------
@@ -133,6 +137,7 @@ for k in sorted(T, key=len, reverse=True):
     # 아포스트로피는 JS 문자열 안이므로 \u0027 이스케이프로 넣는다.
     # (’ 로 바꾸면 제목 글꼴에서 전각 문자로 그려져 Don’ t 처럼 간격이 벌어진다)
     EN = EN.replace(k, T[k].replace("'", '\\u0027'))
+EN = sub(EN, 'window.mvDJ(e,1,', 'window.mvDJ(e,0,')
 left = sorted(set(re.findall(r'[가-힣][^"\'`<>{}$\\\n]*', EN)))
 print('Korean left in EN:', left)
 
@@ -173,6 +178,7 @@ head_body = head_body.replace('<title>메리빌리지 · 크리스마스 하우�
   '<title>메리빌리지 · 크리스마스 하우스 & 클럽</title><meta name="claude:search" content="A cozy 3D Christmas party game where each visitor decorates a cake character and walks around a two-floor house with a living room and a club. Several people can join at once, see each other move, dance, give candles and chat with speech bubbles above their cakes. Pixel-art night village style, Korean and English.">', 1)
 PICK = ('<script>{const lp=document.getElementById("langpick");lp.addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;'
         'const L=b.dataset.lang;document.documentElement.lang=L;lp.remove();window.__MV(L)})}</script>')
-out = head_body + '<script>' + newjs + '</script>' + PICK + '</body></html>'
+DJBAR = open(os.path.join(ROOT, 'tools', 'djbar.html'), encoding='utf8').read()
+out = head_body + '<script>' + newjs + '</script>' + DJBAR + PICK + '</body></html>'
 open(OUT, 'w', encoding='utf8').write(out)
 print('written', len(out))

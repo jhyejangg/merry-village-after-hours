@@ -1,0 +1,30 @@
+<style>
+#djbar{position:fixed;z-index:6;top:calc(max(20px,env(safe-area-inset-top)) + 54px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:94vw;padding:6px 6px 6px 14px;background:#111a38e6;border:1px solid #f5e9d38a;border-radius:26px;color:#fff6df;font-size:14px;line-height:1.35;backdrop-filter:blur(4px);box-shadow:0 6px 22px #0b0d2a66;animation:enter .28s ease both}
+#djbar b{color:#ffd98a}
+#djbar .ic{font-size:17px}
+#djbar .go{background:var(--cherry);color:#fff4d6;border-radius:18px;padding:7px 13px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:inset 0 -3px #702138}
+#djbar .x{width:30px;height:30px;border-radius:50%;color:#f5e9d3;font-size:14px;flex-shrink:0}
+@media(max-width:520px){#djbar{font-size:12.5px;gap:7px}#djbar .go{padding:6px 10px;font-size:12px}}
+</style>
+<script>
+window.mvDJPos=function(){
+ var el=document.getElementById("djbar");if(!el)return;
+ var y=0,h=innerHeight;
+ ["head","topbar","dj","tip"].forEach(function(id){var n=document.getElementById(id);if(!n)return;var list=[n].concat(Array.prototype.slice.call(n.children));list.forEach(function(k){var r=k.getBoundingClientRect();if(r.height>0&&r.width>0&&r.top<h*.5)y=Math.max(y,r.bottom)})});
+ el.style.top=Math.round(y+14)+"px";
+};
+addEventListener("resize",function(){window.mvDJPos&&window.mvDJPos()});
+window.mvDJ=function(club,ko,genre,bpm){
+ var old=document.getElementById("djbar");
+ if(!club){old&&old.remove();return}
+ if(window.mvDJHide)return;
+ var app=document.getElementById("app");if(!app)return;
+ var el=document.getElementById("djbar");
+ if(!el){el=document.createElement("div");el.id="djbar";el.setAttribute("role","status");app.appendChild(el)}
+ var msg=club?(ko?"지금 <b>"+genre+" · "+bpm+" BPM</b> · DJ 부스에서 음악을 바꿀 수 있어요":"Now playing <b>"+genre+" · "+bpm+" BPM</b> · change it at the DJ booth"):(ko?"<b>2층 DJ 부스</b>에서 음악을 바꿀 수 있어요":"Change the music at the <b>2F DJ booth</b>");
+ var go=club?'<button type="button" class="go" data-do="genre">'+(ko?"장르 바꾸기":"Change genre")+"</button>":'<button type="button" class="go" data-do="tour-deck">'+(ko?"DJ 부스로 가기":"Go to DJ booth")+"</button>";
+ el.innerHTML='<span class="ic" aria-hidden="true">🎧</span><span class="msg">'+msg+"</span>"+go+'<button type="button" class="x" data-do="djbarX" aria-label="'+(ko?"닫기":"Close")+'">✕</button>';
+ window.mvDJPos();requestAnimationFrame(window.mvDJPos);
+};
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest('[data-do="djbarX"]');if(!b)return;window.mvDJHide=1;var el=document.getElementById("djbar");el&&el.remove()});
+</script>

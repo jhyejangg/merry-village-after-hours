@@ -25,6 +25,7 @@ index.html                         빌드 결과물. 이 파일이 아티팩트�
 original/merry-village-original.html  원본 사이트를 그대로 받은 파일 (수정하지 않는다)
 tools/build.py                     원본에 패치를 적용해 index.html을 만드는 스크립트
 tools/test-room-shim.js            로컬에서 탭 두 개로 동시 접속을 시험하는 가짜 room
+tools/djbar.html                   2층 클럽 상단의 DJ 안내 바 (이재춘). 빌드할 때 페이지 끝에 그대로 붙는다
 .github/workflows/build.yml       main에 합쳐질 때 index.html을 자동으로 빌드하는 GitHub Actions
 ```
 
