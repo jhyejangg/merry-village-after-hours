@@ -130,7 +130,9 @@ EN = KO
 for k in sorted(T, key=len, reverse=True):
     if k not in EN:
         print('MISSING KEY', repr(k)); continue
-    EN = EN.replace(k, T[k].replace("'", '’'))
+    # 아포스트로피는 JS 문자열 안이므로 \u0027 이스케이프로 넣는다.
+    # (’ 로 바꾸면 제목 글꼴에서 전각 문자로 그려져 Don’ t 처럼 간격이 벌어진다)
+    EN = EN.replace(k, T[k].replace("'", '\\u0027'))
 left = sorted(set(re.findall(r'[가-힣][^"\'`<>{}$\\\n]*', EN)))
 print('Korean left in EN:', left)
 
