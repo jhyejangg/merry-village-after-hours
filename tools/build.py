@@ -36,7 +36,7 @@ $c.say=fs('<path d="M5 5h26q3 0 3 3v14q0 3-3 3H17l-8 6v-6H5q-3 0-3-3V8q0-3 3-3Z"
 function mpSlot(p){let s=MP.slots.get(p);if(s)return s;let h=0;for(let c of p)h=h*31+c.charCodeAt(0)>>>0;s=100+h%900;while(MP.used.has(s))s=s>=999?100:s+1;MP.used.add(s);MP.slots.set(p,s);return s}
 function mpNum(v,a,b){return typeof v=="number"&&isFinite(v)?Math.min(b,Math.max(a,v)):0}
 function mpPush(p){MP.room&&MP.room.presence(p).catch(()=>{})}
-function mpPeople(){if(!MP.room)return[];let out=[];for(let p of MP.room.peers()){if(p.sameTab||p.kind!=="viewer")continue;let r=p.presence||{},q=r.p;if(!r.on||!Array.isArray(q)||q.length<6)continue;let x=mpNum(q[0],-9.4,9.4),y=mpNum(q[1],-24.4,9.4),look=[4,4,8,4].map((n,i)=>{let v=Array.isArray(r.look)?r.look[i]:0;return Number.isInteger(v)&&v>=0&&v<n?v:0});out.push({slot:mpSlot(p.peer),peer:p.peer,x,y,yaw:mpNum(q[2],-99,99),floor:House.floor(x,y),dance:!!q[4],seat:!!q[5],look,lit:!!r.lit})}return out}
+function mpPeople(){if(!MP.room)return[];let out=[];for(let p of MP.room.peers()){if(p.sameTab||p.kind!=="viewer")continue;let r=p.presence||{},q=r.p;if(!r.on||!Array.isArray(q)||q.length<6)continue;let x=mpNum(q[0],-9.4,9.4),y=mpNum(q[1],-24.4,9.4),look=[4,4,8,4].map((n,i)=>{let v=Array.isArray(r.look)?r.look[i]:0;return Number.isInteger(v)&&v>=0&&v<n?v:0});out.push({slot:mpSlot(p.peer),peer:p.peer,x,y,yaw:mpNum(q[2],-99,99),floor:House.floor(x,y),dance:q[4]>0&&q[4]<7?q[4]|0:0,seat:!!q[5],look,lit:!!r.lit})}return out}
 function mpDJ(){let b=MP.dj;if(MP.room)for(let p of MP.room.peers()){if(p.sameTab)continue;let d=p.presence&&p.presence.dj;d&&["house","techno"].includes(d.g)&&typeof d.s=="number"&&(!b||d.s>b.s)&&(b={g:d.g,s:d.s,peer:p.peer})}return b}
 function mpWrap(s){if(!s||s.error)return s;let d=mpDJ();d&&(s.genre=d.g,s.since=d.s,s.now=Date.now());s.people=[...s.people,...mpPeople()];return s}
 function mpEv(k,to){MP.evN++;mpPush({ev:{n:MP.evN,k,to}})}
@@ -49,7 +49,7 @@ function mpChatHTML(){return'<form id="chat" hidden><div id="chatlog" aria-live=
 function mpClick(t){if(t==="say"||t==="sayClose"){let c=Mt("chat");if(!c)return;c.hidden=t==="sayClose"||!c.hidden;pn.clear();c.hidden||(mpRenderLog(),Mt("sayIn").focus());return}/^q\d$/.test(t)&&mpSay(MPQ[+t[1]])}
 document.addEventListener("submit",e=>{if(e.target.id!=="chat")return;e.preventDefault();let i=Mt("sayIn");mpSay(i.value)&&(i.value="")});
 document.addEventListener("keydown",e=>{e.target.id==="sayIn"&&e.key==="Escape"&&mpClick("sayClose")});
-function mpTick(){if(!MP.room)return;if(!(ps&&K)){MP.last!=="off"&&(MP.last="off",mpPush({on:!1}));return}let now=performance.now();if(now-MP.lastT<90)return;MP.lastT=now;let r=v=>Math.round(v*100)/100,p=[r(K.x),r(K.y),r(K.yaw||0),K.floor,K.dance?1:0,K.seat?1:0],key=JSON.stringify([p,K.look,!!K.lit]);if(key===MP.last)return;MP.last=key;mpPush({on:!0,p,look:[...K.look],lit:!!K.lit})}
+function mpTick(){if(!MP.room)return;if(!(ps&&K)){MP.last!=="off"&&(MP.last="off",mpPush({on:!1}));return}let now=performance.now();if(now-MP.lastT<90)return;MP.lastT=now;let r=v=>Math.round(v*100)/100,p=[r(K.x),r(K.y),r(K.yaw||0),K.floor,K.dance|0,K.seat?1:0],key=JSON.stringify([p,K.look,!!K.lit]);if(key===MP.last)return;MP.last=key;mpPush({on:!0,p,look:[...K.look],lit:!!K.lit})}
 async function mpPeers(){if(!MP.room)return;let peers=MP.room.peers(),mine=peers.find(p=>p.sameTab);mine&&(MP.me=mine.peer);if(ps&&K)await xl("poll");for(let p of peers){if(p.sameTab||p.kind!=="viewer")continue;let r=p.presence||{},slot=mpSlot(p.peer),s=MP.seen.get(p.peer),ev=r.ev,say=r.say,dj=r.dj,cur={ev:ev&&ev.n,say:say&&say.n,dj:dj&&dj.s};MP.seen.set(p.peer,cur);if(!s||!r.on||!ps||!K)continue;
 if(say&&cur.say!==s.say&&typeof say.t=="string"){let t=mpClean(say.t);t&&(Mn(slot,t,5200),mpLog(slot,t),Ni(88,0,.12,.02))}
 if(ev&&cur.ev!==s.ev){let k=ev.k;if(k==="spark")ul({kind:"spark",from:slot,to:slot});else if(["candle","heart","slice"].includes(k)){let me=ev.to===MP.me,to=me?K.slot:MP.slots.get(ev.to);if(to!=null){me&&k==="candle"&&(K.lit=!0);ul({kind:k,from:slot,to});me&&k==="slice"&&(MP.got.add(p.peer),MP.sent.has(p.peer)&&(MP.sent.delete(p.peer),MP.got.delete(p.peer),ul({kind:"photo",from:slot,to:K.slot})))}}}
@@ -79,6 +79,21 @@ app = sub(app, '나가기 전에 저장해 둬.</p>', '나가기 전에 저장�
 # DJ 안내 바 (이재춘): 방 화면을 그릴 때마다 window.mvDJ(2층인지, 한국어인지, 장르, BPM)를 부른다.
 # 실제 코드는 tools/djbar.html. 한국어판은 1, 영어판은 0을 넘긴다(아래 EN 부분에서 바꾼다).
 app = sub(app, '"groove"):"";', '"groove"):"";window.mvDJ&&window.mvDJ(e,1,Un.toUpperCase(),ho());')
+
+# 윙크: 감은 오른쪽 눈을 > 에서 < 로 (메뉴 그림과 3D 케이크 둘 다)
+app = sub(app, '"l2.4 -.8 -2.1 -.97"', '"m2.84 0l-2.4 -.8 2.1 -.97"')
+app = sub(app, 'else for(let ze=0;ze<6;ze++)Le(I,ne,[.26*Ae-.068+ze*.022',
+  'else if(c[3]===2){let q=.26*Ae;Le(I,ne,[q+.06,.952,.676],[q-.058,.91,.676],.019,!1),Le(I,ne,[q-.058,.91,.676],[q+.06,.868,.676],.019,!1)}else for(let ze=0;ze<6;ze++)Le(I,ne,[.26*Ae-.068+ze*.022')
+
+# 춤 6가지 (tools/dance.html): K.dance는 0(안 춤) 또는 1~6(춤 번호)
+app = sub(app, 'xo=s(I*t),Vf=af?0:Jt?.325*xo*xo:',
+  'xo=s(I*t),dz=Jt&&window.mvDancePose?window.mvDancePose(c.dance,I,af):{y:af?0:.325*xo*xo,ry:.61*xo,rz:xo*.241,rx:.16*s(I*n),s:1},Vf=af?0:Jt?dz.y:')
+app = sub(app, 'M.player.rotation.y=M.yaw+(Jt?.61*xo:0),M.cakeBody.position.y=Vf+.017*s(v*3),M.bun.rotation.z=Jt?xo*.241:',
+  'M.player.rotation.y=M.yaw+(Jt?dz.ry:0),M.cakeBody.position.y=Vf+.017*s(v*3),M.cakeBody.scale.set(.94/Math.sqrt(Jt?dz.s:1),.94*(Jt?dz.s:1),.94/Math.sqrt(Jt?dz.s:1)),M.bun.rotation.z=Jt?dz.rz:')
+app = sub(app, 'M.bun.rotation.x=Jt?.16*s(I*n):', 'M.bun.rotation.x=Jt?dz.rx:')
+app = sub(app, 'function Ef(){if(K.floor!==2){ds("dance");return}Vn(),K.seat=!1,K.dance=!K.dance,',
+  'window.mvDanceSet=d=>{K&&Ef(d)};function Ef(d){if(d===void 0)d=K.dance?0:window.mvDancePend||1;else if(d===K.dance)d=0;if(K.floor!==2){window.mvDancePend=d||1;ds("dance");return}Vn(),K.seat=!1,K.dance=d,')
+app = sub(app, '+bt("dance",K.dance?"춤 멈추기":"춤추기","groove"):"";', ':"";window.mvDance&&window.mvDance(e,1,K.dance);')
 
 KO = app
 
@@ -122,7 +137,7 @@ T = {
  '"알겠어"':'"Got it"','누구랑 놀까?':'Who do you want to hang out with?','어디로 갈까?':'Where to?','모두 들르면 명예 집주인!':'Visit them all to become an honorary host!','"명예 집주인"':'"Honorary host"',
  '장르를 바꾸면 조명도 달라져.':'Change the genre and the lights change too.','"테크노 136"':'"Techno 136"','"하우스 122"':'"House 122"','" BPM 틀기"':'" BPM · play"','댄스 플로어로 가기':'Go to the dance floor',
  '바닥을 눌러 걷고, 화면을 밀어 둘러봐.':'Tap the floor to walk, drag to look around.','"혼자"':'"Just you"','+"명"':'+" here"','"연결 중"':'"Connecting"',
- '집 구경 ':'House tour ','"시점 복귀"':'"Reset view"',' 변경"':' change"','음악 장르 바꾸기':'Change music genre','춤 멈추기':'Stop dancing','"춤추기"':'"Dance"',
+ '집 구경 ':'House tour ','"시점 복귀"':'"Reset view"',' 변경"':' change"','음악 장르 바꾸기':'Change music genre',
  '"친구 선택"':'"Choose friend"','"자동 응답"':'"Auto reply"','"초 꽂기"':'"Candle"','"하트"':'"Heart"','"한 조각"':'"Slice"','"말하기"':'"Talk"',
  '"케이크 꾸미기"':'"Decorate cake"','"기념사진"':'"Keepsake photo"','"내 사진"':'"My photo"','나 여기 있어!':'I\'m right here!','집을 나갈까?':'Leave the house?',
  '파티 사진은 나가기 전에 저장해 줘.':'Save your party photos before you go.','"처음으로"':'"Back to start"','"조금 더 놀래"':'"Stay a bit longer"',
@@ -138,6 +153,7 @@ for k in sorted(T, key=len, reverse=True):
     # (’ 로 바꾸면 제목 글꼴에서 전각 문자로 그려져 Don’ t 처럼 간격이 벌어진다)
     EN = EN.replace(k, T[k].replace("'", '\\u0027'))
 EN = sub(EN, 'window.mvDJ(e,1,', 'window.mvDJ(e,0,')
+EN = sub(EN, 'window.mvDance(e,1,', 'window.mvDance(e,0,')
 left = sorted(set(re.findall(r'[가-힣][^"\'`<>{}$\\\n]*', EN)))
 print('Korean left in EN:', left)
 
@@ -179,6 +195,7 @@ head_body = head_body.replace('<title>메리빌리지 · 크리스마스 하우�
 PICK = ('<script>{const lp=document.getElementById("langpick");lp.addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;'
         'const L=b.dataset.lang;document.documentElement.lang=L;lp.remove();window.__MV(L)})}</script>')
 DJBAR = open(os.path.join(ROOT, 'tools', 'djbar.html'), encoding='utf8').read()
-out = head_body + '<script>' + newjs + '</script>' + DJBAR + PICK + '</body></html>'
+DANCE = open(os.path.join(ROOT, 'tools', 'dance.html'), encoding='utf8').read()
+out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + PICK + '</body></html>'
 open(OUT, 'w', encoding='utf8').write(out)
 print('written', len(out))
