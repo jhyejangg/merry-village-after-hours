@@ -6767,7 +6767,7 @@ body.touch:has(#chat:not([hidden])) #joy,body.touch:has(dialog[open]) #joy{displ
   var d=b.dataset.do;if(d.length===2&&d[0]==="q")setTimeout(function(){var x=document.querySelector('[data-do="sayClose"]');x&&x.click()},60);
  });
  var J=document.createElement("div");J.id="joy";
- J.innerHTML='<button type="button" class="pin" data-do="quest" aria-label="가고 싶은 곳 · Places">📍</button><div class="pad" aria-label="이동 · Move"><div class="knob"></div></div>';
+ J.innerHTML='<button type="button" class="pin" data-do="quest" aria-label="가고 싶은 곳 · Places">🗺️</button><div class="pad" aria-label="이동 · Move"><div class="knob"></div></div>';
  document.body.appendChild(J);
  var pad=J.querySelector(".pad"),knob=J.querySelector(".knob"),on={},id=null;
  function key(c,d){d=!!d;if(!!on[c]===d)return;on[c]=d;dispatchEvent(new KeyboardEvent(d?"keydown":"keyup",{code:c,key:c}))}
