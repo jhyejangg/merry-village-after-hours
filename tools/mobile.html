@@ -9,6 +9,7 @@ body.touch #chat .quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;ma
 body.touch #chat .quick::-webkit-scrollbar{display:none}
 body.touch #chat .quick button{flex:0 0 auto;min-height:36px}
 body:has(#chat:not([hidden])) #djbar{display:none}
+body.touch:has(#chat:not([hidden])) #dock{visibility:hidden}
 #joy{position:fixed;z-index:25;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 168px);display:none;flex-direction:column;align-items:center;gap:10px;user-select:none;-webkit-user-select:none}
 body.touch:has(#dock) #joy{display:flex}
 body.touch:has(#chat:not([hidden])) #joy,body.touch:has(dialog[open]) #joy{display:none}
@@ -24,7 +25,13 @@ body.touch:has(#chat:not([hidden])) #joy,body.touch:has(dialog[open]) #joy{displ
  var coarse=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0;
  window.mvTapPx=coarse?14:8;
  var vv=window.visualViewport;
- if(vv){var lift=function(){var kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty("--kb",Math.round(kb)+"px")};vv.addEventListener("resize",lift);vv.addEventListener("scroll",lift)}
+ var lift=function(){var a=document.activeElement,kb=vv&&a&&a.id==="sayIn"?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty("--kb",Math.round(kb)+"px")};
+ if(vv){vv.addEventListener("resize",lift);vv.addEventListener("scroll",lift)}
+ // 아이폰은 키보드가 내려간 뒤 화면이 살짝 밀린 채로 남아, 보이는 곳과 눌리는 곳이 어긋난다: 제자리로 돌린다
+ document.addEventListener("focusout",function(ev){if(ev.target.id!=="sayIn")return;setTimeout(function(){var a=document.activeElement;if(a&&a.id==="sayIn")return;window.scrollTo(0,0);lift()},80)});
+ // 보내기를 눌러도 입력칸에서 키보드가 내려가지 않게 해서 이어서 쓸 수 있게 한다
+ document.addEventListener("mousedown",function(ev){if(document.body.classList.contains("touch")&&ev.target.closest&&ev.target.closest(".sendSay"))ev.preventDefault()},true);
+ document.addEventListener("submit",function(ev){if(ev.target.id!=="chat"||!document.body.classList.contains("touch"))return;var i=document.getElementById("sayIn");i&&i.focus()},true);
  document.addEventListener("click",function(ev){
   var b=ev.target.closest&&ev.target.closest("[data-do]");if(!b||!document.body.classList.contains("touch"))return;
   var d=b.dataset.do;if(d.length===2&&d[0]==="q")setTimeout(function(){var x=document.querySelector('[data-do="sayClose"]');x&&x.click()},60);
