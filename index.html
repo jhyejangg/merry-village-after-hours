@@ -6722,6 +6722,7 @@ body.touch:has(#dock) #joy{display:flex}
 body.touch:has(#chat:not([hidden])) #joy,body.touch:has(dialog[open]) #joy{display:none}
 #joy .pad{position:relative;width:104px;height:104px;border-radius:50%;background:#171830a6;border:1.5px solid #fce7c48c;box-shadow:0 6px 20px #0a0d2366;touch-action:none}
 #joy .knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff6e7e6;box-shadow:0 3px 10px #0006;pointer-events:none}
+#chat .sendSay.wait{opacity:.5}
 #joy .pin{width:44px;height:44px;border-radius:50%;background:#171830d0;border:1.5px solid #fce7c48c;font-size:20px;display:flex;align-items:center;justify-content:center;padding:0}
 </style>
 <script>
@@ -6731,6 +6732,28 @@ body.touch:has(#chat:not([hidden])) #joy,body.touch:has(dialog[open]) #joy{displ
  if(m&&m.content.indexOf("maximum-scale")<0)m.content+=",maximum-scale=1";
  var coarse=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0;
  window.mvTapPx=coarse?14:8;
+ // 메시지 창이 열린 동안 휴대폰에서는 바닥을 눌러도 걷지 않는다 (밀어서 시점 돌리기는 그대로). 빈 곳을 누르면 키보드만 내려간다
+ document.addEventListener("pointerdown",function(ev){
+  if(!coarse||!ev.target.closest||!ev.target.closest("#world"))return;
+  var c=document.getElementById("chat"),open=!!(c&&!c.hidden);
+  window.mvTapPx=open?-1:14;
+  var a=document.activeElement;if(open&&a&&a.id==="sayIn")a.blur();
+ },true);
+ // 2초에 한 번만 말할 수 있어서, 보낸 뒤 2초 동안 입력칸에 남은 시간을 보여 준다
+ var sayAt=0,tick=null;
+ function cool(){
+  var i=document.getElementById("sayIn"),b=document.querySelector("#chat .sendSay");if(!i)return;
+  if(!i.dataset.ph)i.dataset.ph=i.placeholder;
+  var left=Math.ceil((sayAt+2000-Date.now())/1000),en=document.documentElement.lang==="en";
+  if(left>0){i.placeholder=en?"You can send again in "+left+"s":left+"초 뒤에 또 보낼 수 있어요";b&&b.classList.add("wait");tick=setTimeout(cool,250)}
+  else{i.placeholder=i.dataset.ph;b&&b.classList.remove("wait");tick=null}
+ }
+ function sent(){if(Date.now()-sayAt<2000)return;sayAt=Date.now();clearTimeout(tick);cool()}
+ document.addEventListener("submit",function(ev){
+  if(ev.target.id!=="chat")return;var i=document.getElementById("sayIn"),had=i&&i.value.trim();
+  setTimeout(function(){if(had&&i.value==="")sent()},0);
+ },true);
+ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("#chat .quick [data-do]");b&&sent()},true);
  var vv=window.visualViewport;
  var lift=function(){var a=document.activeElement,kb=vv&&a&&a.id==="sayIn"?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty("--kb",Math.round(kb)+"px")};
  if(vv){vv.addEventListener("resize",lift);vv.addEventListener("scroll",lift)}
