@@ -27,6 +27,7 @@ tools/build.py                     원본에 패치를 적용해 index.html을 �
 tools/test-room-shim.js            로컬에서 탭 두 개로 동시 접속을 시험하는 가짜 room
 tools/djbar.html                   2층 클럽 상단의 DJ 안내 바 (이재춘). 빌드할 때 페이지 끝에 그대로 붙는다
 tools/dance.html                   2층 클럽의 큰 춤추기 버튼과 춤 6가지(통통·빙글빙글·살랑살랑·헤드뱅잉·바운스·로봇춤). 동작은 mvDancePose에서 고친다
+tools/mobile.html                  휴대폰 조작: 화면 확대 막기, 아래에서 올라오는 메시지 창, 이동 조이스틱과 📍 가고 싶은 곳 버튼
 .github/workflows/build.yml       main에 합쳐질 때 index.html을 자동으로 빌드하는 GitHub Actions
 ```
 

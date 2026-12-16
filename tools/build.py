@@ -95,6 +95,10 @@ app = sub(app, 'function Ef(){if(K.floor!==2){ds("dance");return}Vn(),K.seat=!1,
   'window.mvDanceSet=d=>{K&&Ef(d)};function Ef(d){if(d===void 0)d=K.dance?0:window.mvDancePend||1;else if(d===K.dance)d=0;if(K.floor!==2){window.mvDancePend=d||1;ds("dance");return}Vn(),K.seat=!1,K.dance=d,')
 app = sub(app, '+bt("dance",K.dance?"춤 멈추기":"춤추기","groove"):"";', ':"";window.mvDance&&window.mvDance(e,1,K.dance);')
 
+# 휴대폰 (tools/mobile.html): 탭으로 인정하는 손가락 흔들림을 8px에서 14px로
+app = sub(app, 'Math.hypot(t-e.a,n-e.b)>=8&&(e.moved=!0)', 'Math.hypot(t-e.a,n-e.b)>=(window.mvTapPx||8)&&(e.moved=!0)')
+app = sub(app, '<8&&TA(', '<(window.mvTapPx||8)&&TA(')
+
 KO = app
 
 # ---------- English copy ----------
@@ -196,6 +200,7 @@ PICK = ('<script>{const lp=document.getElementById("langpick");lp.addEventListen
         'const L=b.dataset.lang;document.documentElement.lang=L;lp.remove();window.__MV(L)})}</script>')
 DJBAR = open(os.path.join(ROOT, 'tools', 'djbar.html'), encoding='utf8').read()
 DANCE = open(os.path.join(ROOT, 'tools', 'dance.html'), encoding='utf8').read()
-out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + PICK + '</body></html>'
+MOBILE = open(os.path.join(ROOT, 'tools', 'mobile.html'), encoding='utf8').read()
+out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + MOBILE + PICK + '</body></html>'
 open(OUT, 'w', encoding='utf8').write(out)
 print('written', len(out))

@@ -1,0 +1,48 @@
+<style>
+html,body{overscroll-behavior:none}
+#world{touch-action:none}
+button,#app{touch-action:manipulation}
+#sayIn{font-size:16px}
+body.touch #chat{left:0;right:0;transform:none;width:auto;bottom:var(--kb,0px);border-radius:18px 18px 0 0;border-width:1px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:80}
+body.touch #chatlog{max-height:66px}
+body.touch #chat .quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+body.touch #chat .quick::-webkit-scrollbar{display:none}
+body.touch #chat .quick button{flex:0 0 auto;min-height:36px}
+body:has(#chat:not([hidden])) #djbar{display:none}
+#joy{position:fixed;z-index:25;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 168px);display:none;flex-direction:column;align-items:center;gap:10px;user-select:none;-webkit-user-select:none}
+body.touch:has(#dock) #joy{display:flex}
+body.touch:has(#chat:not([hidden])) #joy,body.touch:has(dialog[open]) #joy{display:none}
+#joy .pad{position:relative;width:104px;height:104px;border-radius:50%;background:#171830a6;border:1.5px solid #fce7c48c;box-shadow:0 6px 20px #0a0d2366;touch-action:none}
+#joy .knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff6e7e6;box-shadow:0 3px 10px #0006;pointer-events:none}
+#joy .pin{width:44px;height:44px;border-radius:50%;background:#171830d0;border:1.5px solid #fce7c48c;font-size:20px;display:flex;align-items:center;justify-content:center;padding:0}
+</style>
+<script>
+// 휴대폰 조작: 화면 확대 막기, 키보드 위로 메시지 창 올리기, 이동 조이스틱
+(function(){
+ var m=document.querySelector('meta[name="viewport"]');
+ if(m&&m.content.indexOf("maximum-scale")<0)m.content+=",maximum-scale=1";
+ var coarse=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0;
+ window.mvTapPx=coarse?14:8;
+ var vv=window.visualViewport;
+ if(vv){var lift=function(){var kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty("--kb",Math.round(kb)+"px")};vv.addEventListener("resize",lift);vv.addEventListener("scroll",lift)}
+ document.addEventListener("click",function(ev){
+  var b=ev.target.closest&&ev.target.closest("[data-do]");if(!b||!document.body.classList.contains("touch"))return;
+  var d=b.dataset.do;if(d.length===2&&d[0]==="q")setTimeout(function(){var x=document.querySelector('[data-do="sayClose"]');x&&x.click()},60);
+ });
+ var J=document.createElement("div");J.id="joy";
+ J.innerHTML='<button type="button" class="pin" data-do="quest" aria-label="가고 싶은 곳 · Places">📍</button><div class="pad" aria-label="이동 · Move"><div class="knob"></div></div>';
+ document.body.appendChild(J);
+ var pad=J.querySelector(".pad"),knob=J.querySelector(".knob"),on={},id=null;
+ function key(c,d){d=!!d;if(!!on[c]===d)return;on[c]=d;dispatchEvent(new KeyboardEvent(d?"keydown":"keyup",{code:c,key:c}))}
+ function set(x,y){
+  var r=52,d=Math.hypot(x,y),k=d>r?r/d:1,go=d>=14,ax=x/Math.max(d,1),ay=y/Math.max(d,1);
+  knob.style.transform="translate("+Math.round(x*k)+"px,"+Math.round(y*k)+"px)";
+  key("KeyD",go&&ax>.38);key("KeyA",go&&ax<-.38);key("KeyS",go&&ay>.38);key("KeyW",go&&ay<-.38);
+ }
+ function mv(e){if(e.pointerId!==id)return;var b=pad.getBoundingClientRect();set(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)}
+ function up(e){if(e.pointerId!==id)return;id=null;set(0,0)}
+ pad.addEventListener("pointerdown",function(e){id=e.pointerId;try{pad.setPointerCapture(id)}catch(_){}mv(e);e.preventDefault()});
+ pad.addEventListener("pointermove",mv);
+ pad.addEventListener("pointerup",up);pad.addEventListener("pointercancel",up);pad.addEventListener("lostpointercapture",up);
+})();
+</script>
