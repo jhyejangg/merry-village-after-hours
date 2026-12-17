@@ -13,17 +13,19 @@
     try { localStorage.setItem(KEY, uid); } catch {}
   }
   const peerId = "p" + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join("");
-  const roomName = (new URLSearchParams(location.search).get("room") || "main").replace(/[^a-z0-9_-]/gi, "").slice(0, 32) || "main";
+  const roomBase = (new URLSearchParams(location.search).get("room") || "main").replace(/[^a-z0-9_-]/gi, "").slice(0, 28) || "main";
+  let roomNo = 1;  // 방이 꽉 차면(15명) 2, 3... 으로 넘어간다
+  const roomName = () => roomNo === 1 ? roomBase : roomBase + "-" + roomNo;
 
   // 끊기면 다시 붙는 웹소켓
-  function sock(name, onMsg, onOpen) {
+  function sock(name, onMsg, onOpen) {  // name: 문자열이나, 붙을 때마다 이름을 돌려주는 함수
     let ws = null, tries = 0;
     const q = [];
     function open() {
-      ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/" + encodeURIComponent(name) + "?peer=" + peerId + "&uid=" + uid);
+      ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/" + encodeURIComponent(typeof name === "function" ? name() : name) + "?peer=" + peerId + "&uid=" + uid);
       ws.onopen = () => { tries = 0; onOpen && onOpen(send); q.splice(0).forEach(m => ws.send(m)); };
       ws.onmessage = e => { try { onMsg(JSON.parse(e.data)); } catch {} };
-      ws.onclose = () => setTimeout(open, Math.min(8000, 500 * 2 ** tries++));
+      ws.onclose = e => setTimeout(open, e.code === 4000 ? 0 : Math.min(8000, 500 * 2 ** tries++));
     }
     function send(o, drop) {
       const m = JSON.stringify(o);
@@ -43,7 +45,8 @@
     let cur = snap();
     const fire = () => { cur = snap(); subs.forEach(f => { try { f({ peers: cur, joined: [], left: [], updated: [] }); } catch {} }); };
     const peer = p => ({ peer: p.peer, by: null, isMe: false, sameTab: false, kind: "viewer", guest: false, presence: p.presence || {}, updatedAt: p.at || Date.now() });
-    const s = sock("room:" + roomName, m => {
+    const s = sock(() => "room:" + roomName(), m => {
+      if (m.t === "full") { if (roomNo < 99) roomNo++; return; }
       if (m.t === "peers") { others = new Map(m.peers.filter(p => p.peer !== peerId).map(p => [p.peer, peer(p)])); fire(); }
       else if (m.t === "p" && m.peer !== peerId) { others.set(m.peer, peer(m)); fire(); }
       else if (m.t === "bye") { if (others.delete(m.peer)) fire(); }

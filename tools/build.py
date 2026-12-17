@@ -79,6 +79,12 @@ app = sub(app, '김생크림에게 초를 꽂거나', '김생크림이나 친구
 app = sub(app, 'gs=()=>Qn()?[At]:_t.people.filter(i=>i.slot!==K.slot)', 'gs=()=>Qn()?[At]:[At,..._t.people.filter(i=>i.slot!==K.slot)]')
 app = sub(app, 'Qn()&&vf(),uo&&Vn()', 'vf(),Qn()||Object.assign(At,{x:-1.91,y:-2.68,floor:1,dance:!1}),uo&&Vn()')
 app = sub(app, 'r!==Ui||!ps||!Qn()||o!==At', 'r!==Ui||!ps||o!==At')
+# 이장님 움직임: 혼자일 때 2층 클럽에만 따라오고, 그 밖에는 1층 거실을 혼자 돌아다닌다 (window.mvChiefWalk, tools/shop.html)
+app = sub(app, 'if(Qn()){if(K.floor&&At.floor!==K.floor&&!uo&&!At.path.length&&!K.path.length){let r=K.floor===2?{x:-1.94,y:-16.58}:{x:-1.91,y:-2.68};As(At),At.path=oo.journey(At,r)}At.path.length&&(cf(At,5.78,e),At.path.length||(At.dance=At.floor===2,At.yaw=.45))}',
+  '{window.mvChiefWalk&&window.mvChiefWalk(At,K,uo,Qn(),oo,As),At.path.length&&(cf(At,At.slow?1.3:4.6,e),At.path.length||(At.dance=At.floor===2,At.slow||(At.yaw=.45)))}')
+app = sub(app, 'function jc(i){As(At);', 'function jc(i){As(At),At.slow=0;')
+# 한 방 인원: 원래 기본 코드의 4명 → 15명 (친구는 따로 더해지므로 실제로는 내 화면 목록에만 쓰인다)
+app = sub(app, '지금은 방이 꽉 찼어. 최대 4명이야.', '지금은 방이 꽉 찼어. 최대 15명이야.')
 # 2D 그림(기념사진, 친구 목록, 초대장)의 이장님: window.mvChiefSVG (tools/shop.html)
 app = sub(app, 'ai=[t,n].map(a=>({look:[...a.look],lit:a.lit,floor:a.floor}))', 'ai=[t,n].map(a=>({look:[...a.look],lit:a.lit,floor:a.floor,chief:a.slot===0}))')
 app = sub(app, 'let u=co(l.look,l.lit)', 'let u=(l.chief&&window.mvChiefSVG?window.mvChiefSVG(l.lit):co(l.look,l.lit))')
@@ -144,7 +150,7 @@ T = {
  '계단을 따라 클럽으로 가는 중이야.':'Heading up the stairs to the club.','앗, 크림 녹는다!':'Oops, my cream is melting!','☕  후후':'☕  Sip','마시멜로 두 개. 하나는 네 거야.':'Two marshmallows. One is yours.',
  '"폭신해':'"So comfy','바닥을 누르면 다시 일어나.':'Tap the floor to get up.','눈이 와! ❄':'It\'s snowing! ❄','✦ 명예 집주인 ✦':'✦ Honorary host ✦','집에 들어가는 중':'Going inside',
  '3D 공간을 열 수 없어. 하드웨어 가속이 켜진 Chrome이나 Edge로 열어 줘.':'Can\'t open the 3D space. Try Chrome or Edge with hardware acceleration on.',
- '지금은 방이 꽉 찼어. 최대 4명이야.':'The room is full right now (max 4).','집을 여는 중 문제가 생겼어. 새로고침하고 다시 시도해 줘.':'Something went wrong opening the house. Refresh and try again.',
+ '지금은 방이 꽉 찼어. 최대 15명이야.':'The room is full right now (max 15).','집을 여는 중 문제가 생겼어. 새로고침하고 다시 시도해 줘.':'Something went wrong opening the house. Refresh and try again.',
  '정면으로 시점을 맞췄어.':'View reset to the front.','우리 집에서 놀자':'Come hang out at my place','바닥을 콕 눌러 걸어가':'Tap the floor to walk',
  '화면을 밀면 시선이 돌아가. 두 손가락이나 휠로 가까이 볼 수 있어. PC는 방향키와 WASD도 돼.':'Drag to look around. Pinch or scroll to zoom. On a PC you can also use the arrow keys or WASD.',
  '1층엔 코코아, 2층엔 클럽':'Cocoa on 1F, club on 2F','아래층과 위층은 계단으로 이어져. 층 이동 버튼이나 집 구경에서 목적지를 골라 봐.':'The floors are joined by stairs. Use the floor button or the house tour to pick where to go.',
@@ -231,7 +237,7 @@ open(os.path.join(ROOT, 'live', 'shop.js'), 'w', encoding='utf8').write(SHOP.spl
 out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + MOBILE + TRAIN + SHOP + PICK + '</body></html>'
 # 기본 NPC 이름: 김생크림 → 이장님 (모습은 tools/shop.html의 mvChief)
 for _a, _b in [('Give Fresh Cream Kim', 'Give the Village Chief'), ('host, Fresh Cream Kim', 'host, the Village Chief'),
-               ('alone, Fresh Cream Kim', 'alone, the Village Chief'), ('Fresh Cream Kim', 'Village Chief'), ('김생크림', '이장님')]:
+               ('alone, Fresh Cream Kim', 'alone, the Village Chief'), ('Fresh Cream Kim', 'Village Chief'), ('김생크림', '이장님'), ("if(people.size>=4)return {error:'full'};", "if(people.size>=15)return {error:'full'};")]:
     out = out.replace(_a, _b)
 open(OUT, 'w', encoding='utf8').write(out)
 print('written', len(out))

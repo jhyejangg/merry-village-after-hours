@@ -19,7 +19,8 @@ export default {
   },
 };
 
-const MAX_SOCKETS = 40;          // 한 방(또는 저장소)에 동시에 붙을 수 있는 창 수
+const MAX_PLAYERS = 15;          // 한 방에 함께 있을 수 있는 사람 수 (넘치면 다음 방으로 안내)
+const MAX_SOCKETS = 200;         // 저장소에 동시에 붙을 수 있는 창 수
 const MAX_MSG = 8192;            // 메시지 하나의 최대 길이
 const MAX_PRESENCE = 1500;       // 한 사람 상태의 최대 길이 (연결마다 붙여 두는 정보는 2KB까지)
 const MAX_DOC = 2048;            // 저장 문서 하나의 최대 길이
@@ -38,8 +39,17 @@ export class Room extends DurableObject {
     const peer = (url.searchParams.get("peer") || "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
     const uid = (url.searchParams.get("uid") || "").replace(/[^a-z0-9]/gi, "").slice(0, 40);
     if (!peer || !uid) return new Response("bad", { status: 400 });
-    if (this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response("full", { status: 503 });
+    const isRoom = decodeURIComponent(url.pathname.slice(4)).toLowerCase().startsWith("room:");
+    const count = this.ctx.getWebSockets().length;
+    if (!isRoom && count >= MAX_SOCKETS) return new Response("full", { status: 503 });
     const [client, server] = Object.values(new WebSocketPair());
+    if (isRoom && count >= MAX_PLAYERS) {
+      // 방이 꽉 찼으면 알려 주고 끊는다: 연결층이 다음 방(main-2, main-3...)으로 옮겨 간다
+      server.accept();
+      server.send(JSON.stringify({ t: "full" }));
+      server.close(4000, "full");
+      return new Response(null, { status: 101, webSocket: client });
+    }
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ peer, uid, p: {}, at: Date.now(), subs: {}, lastWrite: 0 });
     server.send(JSON.stringify({ t: "peers", peers: this.peers(server) }));
