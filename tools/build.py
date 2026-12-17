@@ -250,5 +250,12 @@ for _a, _b, _n in [
     ('<script>{const lp=document.getElementById("langpick");', '<script src="tower.js?v=9"></script><script src="title.js?v=3"></script><script>{const lp=document.getElementById("langpick");', 1)]:
     assert out.count(_a) == _n, (_a[:50], out.count(_a))
     out = out.replace(_a, _b)
+# 위쪽 "집 구경 0/8" 버튼은 왼쪽 아래 지도 아이콘과 겹쳐서 뺀다
+for _a, _b in [('+bt("quest","집 구경 <small>"+Oi.size+"/8</small>")', ''),
+               ('+bt("quest","House tour <small>"+Oi.size+"/8</small>")', ''),
+               ('층 이동 버튼이나 집 구경에서 목적지를 골라 봐.', '층 이동 버튼이나 지도에서 목적지를 골라 봐.'),
+               ('Use the floor button or the house tour to pick where to go.', 'Use the floor button or the map to pick where to go.')]:
+    assert out.count(_a) == 1, (_a, out.count(_a))
+    out = out.replace(_a, _b)
 open(OUT, 'w', encoding='utf8').write(out)
 print('written', len(out))
