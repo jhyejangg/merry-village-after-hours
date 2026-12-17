@@ -93,7 +93,9 @@ app = sub(app, 'M.player.rotation.y=M.yaw+(Jt?.61*xo:0),M.cakeBody.position.y=Vf
 app = sub(app, 'M.bun.rotation.x=Jt?.16*s(I*n):', 'M.bun.rotation.x=Jt?dz.rx:')
 app = sub(app, 'function Ef(){if(K.floor!==2){ds("dance");return}Vn(),K.seat=!1,K.dance=!K.dance,',
   'window.mvDanceSet=d=>{K&&Ef(d)};function Ef(d){if(d===void 0)d=K.dance?0:window.mvDancePend||1;else if(d===K.dance)d=0;if(K.floor!==2){window.mvDancePend=d||1;ds("dance");return}Vn(),K.seat=!1,K.dance=d,')
-app = sub(app, '+bt("dance",K.dance?"춤 멈추기":"춤추기","groove"):"";', ':"";window.mvDance&&window.mvDance(e,1,K.dance);')
+app = sub(app, '+bt("dance",K.dance?"춤 멈추기":"춤추기","groove"):"";', ':"";window.mvDance&&window.mvDance(e,1,K.dance);window.mvTrain&&window.mvTrain(e,1);')
+# 1층 트리 기차와 방명록 (tools/train.html): 3D 장면을 다 만든 뒤 장면·카메라·그리기 도구를 넘겨준다
+app = sub(app, 'let Cl=0;function Qf(){Cl=performance.now()+2500}return{twinkle:Qf,', 'let Cl=0;function Qf(){Cl=performance.now()+2500}window.mvTrainKit&&window.mvTrainKit({b,D,En,pe,P,ie,be,Le,oe,Je,Re,gl:()=>gl,K:()=>K,sh,Vn,wt,Mn,gs:()=>gs()});return{twinkle:Qf,')
 
 # 휴대폰 (tools/mobile.html): 탭으로 인정하는 손가락 흔들림을 8px에서 14px로
 app = sub(app, 'Math.hypot(t-e.a,n-e.b)>=8&&(e.moved=!0)', 'Math.hypot(t-e.a,n-e.b)>=(window.mvTapPx||8)&&(e.moved=!0)')
@@ -158,6 +160,7 @@ for k in sorted(T, key=len, reverse=True):
     EN = EN.replace(k, T[k].replace("'", '\\u0027'))
 EN = sub(EN, 'window.mvDJ(e,1,', 'window.mvDJ(e,0,')
 EN = sub(EN, 'window.mvDance(e,1,', 'window.mvDance(e,0,')
+EN = sub(EN, 'window.mvTrain(e,1)', 'window.mvTrain(e,0)')
 left = sorted(set(re.findall(r'[가-힣][^"\'`<>{}$\\\n]*', EN)))
 print('Korean left in EN:', left)
 
@@ -201,6 +204,13 @@ PICK = ('<script>{const lp=document.getElementById("langpick");lp.addEventListen
 DJBAR = open(os.path.join(ROOT, 'tools', 'djbar.html'), encoding='utf8').read()
 DANCE = open(os.path.join(ROOT, 'tools', 'dance.html'), encoding='utf8').read()
 MOBILE = open(os.path.join(ROOT, 'tools', 'mobile.html'), encoding='utf8').read()
-out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + MOBILE + PICK + '</body></html>'
+TRAIN = open(os.path.join(ROOT, 'tools', 'train.html'), encoding='utf8').read()
+# 게임(아티팩트)에는 트리 기차를 따로 된 파일(train.css, train.js)로 올린다
+_tc = TRAIN.split('<style>',1)[1].split('</style>',1)[0]
+_tj = TRAIN.split('<script>',1)[1].split('</script>',1)[0]
+os.makedirs(os.path.join(ROOT, 'live'), exist_ok=True)
+open(os.path.join(ROOT, 'live', 'train.css'), 'w', encoding='utf8').write(_tc.strip() + '\n')
+open(os.path.join(ROOT, 'live', 'train.js'), 'w', encoding='utf8').write(_tj.strip() + '\n')
+out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + MOBILE + TRAIN + PICK + '</body></html>'
 open(OUT, 'w', encoding='utf8').write(out)
 print('written', len(out))
