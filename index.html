@@ -6811,6 +6811,25 @@ body.touch:has(#mvgb:not([hidden])) #dock{visibility:hidden}
 #mvgb li b{color:#ffdc9b;font-weight:700;margin-right:5px}
 #mvgb .none{color:#c9bfd8}
 #mvgb .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:10px;background:#ffffff14;color:#fff1d8;border:0;font-size:15px;cursor:pointer}
+#mvgbv{position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;padding:16px;background:#0a0d23b3;backdrop-filter:blur(3px);animation:enter .18s ease both}
+#mvgbv[hidden]{display:none}
+#mvgbv .bd{width:min(640px,100%);max-height:calc(100% - 20px);display:flex;flex-direction:column;background:#c79a63;border:10px solid #5a3420;border-radius:14px;box-shadow:0 14px 40px #000a;overflow:hidden}
+#mvgbv .hd{display:flex;align-items:center;gap:8px;background:#3a1d22;padding:10px 10px 10px 16px}
+#mvgbv h3{flex:1;margin:0;color:#ffe9a8;font-size:18px}
+#mvgbv .x{width:38px;height:38px;border-radius:10px;background:#ffffff1f;color:#fff1d8;border:0;font-size:16px;cursor:pointer}
+#mvgbv .notes{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:18px}
+#mvgbv .note{position:relative;margin:0;padding:18px 12px 10px;color:#3a1d22;box-shadow:3px 4px 0 #0003;transform:rotate(var(--r,0deg))}
+#mvgbv .note:before{content:"";position:absolute;left:50%;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e2455a;box-shadow:0 1px 0 #0004}
+#mvgbv .note p{margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.35;word-break:keep-all}
+#mvgbv .note small{color:#7a5a5f;font-size:13px}
+#mvgbv .none{grid-column:1/-1;margin:30px 0;text-align:center;color:#3a1d22;font-weight:700}
+#mvgbv .ft{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#00000026}
+#mvgbv .cnt{flex:1;color:#3a1d22;font-size:13px;font-weight:700}
+#mvgbv .wr{font-family:inherit;min-height:42px;padding:0 16px;border-radius:12px;border:0;background:#8f293b;color:#fff1d8;font-size:14px;font-weight:700;cursor:pointer}
+body.touch #mvgbv{padding:10px}
+body.touch #mvgbv .notes{grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+body.touch #mvgbv .note p{font-size:14px}
+body:has(#mvgbv:not([hidden])) #trainbox,body:has(#mvgbv:not([hidden])) #mvt-chip,body:has(#mvgbv:not([hidden])) #joy{display:none!important}
 body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
 </style>
 <script>
@@ -6821,6 +6840,7 @@ body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius
  var STATION={x:-3.0,y:-4.15},LAND=[[-2.25,-3.3],[-3.35,-2.55],[-1.75,-4.85],[-2.55,-2.05]];
  var CARS=[0x2f6fd8,0xffd166,0x2f9e64,0xf08fb0];
  var PH=[["메리 크리스마스! 🎄","Merry Christmas! 🎄"],["같이 춤춰서 즐거웠어 🎵","Loved dancing with you 🎵"],["초 꽂아줘서 고마워 🕯️","Thanks for the candle 🕯️"],["내년 이브에도 여기서 만나","See you here next Eve"],["잠옷 파티 최고 😴","Best pajama party ever 😴"],["케이크 꾸미기 장인 등장","A cake-decorating master!"],["트리 기차 또 탈래 🚂","Tree train again, please 🚂"],["여기 너무 따뜻해 ☕","So cozy in here ☕"]];
+ var GBW={x:-9.78,z:-6.6,y:5.4,w:3,h:2.4};
  var kit=null,trk=null,veh=[],conf=[],gb={mat:null,ctx:null},G={db:null,uid:null,notes:[],mine:null,lastPost:0,ro:false};
  var S={code:0,walk:false,riding:false,lastT:-1,frame:-1,label:"",cam:null},room=null,rides={},me="";
  function ko(){return document.documentElement.lang!=="en"}
@@ -6864,12 +6884,12 @@ body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius
   // 꼭대기 도착 꽃가루
   var cc=[0xffd166,0xe2455a,0x7fe3a8,0x7fb2ff,0xfffaf2,0xc9a8f0];
   for(i=0;i<42;i++){var m=k.ie(b,k.Je(cc[i%6]),TX,7,TZ,.09,.05,.01,!1);m.visible=!1;var a=i*2.39,sp2=.9+(i*37%10)/10;conf.push({m:m,vx:Math.cos(a)*sp2,vz:Math.sin(a)*sp2,vy:1.6+(i*53%10)/6,r:i})}
-  // 방명록 이젤 (트리 왼쪽 벽 앞)
-  var e=k.pe(b,-8.8,0,-3.6,Math.atan2(8.8,3.6));
+  // 방명록 게시판: 트리 뒤 왼쪽 벽, 초·화분 선반 위에 걸어 둔다 (소파·트리에 가리지 않게)
+  var e=k.pe(b,GBW.x,0,GBW.z,PI/2);
   gb.mat=k.oe(640,512,function(c){gb.ctx=c},!0);
-  k.ie(e,0x5a3420,0,2.05,-.03,2.14,1.69,.05,!1);k.ie(e,gb.mat,0,2.05,0,2,1.56,.02,!1);
-  for(var s3 of[-1,1]){var leg=k.P(e,0x5a3420,s3*.75,.68,-.12,.04,.04,1.4,8,!1);leg.rotation.x=.1}
-  k.P(e,0x5a3420,0,.95,-.45,.035,.035,1.9,8,!1).rotation.x=-.3;
+  k.ie(e,0x5a3420,0,GBW.y,-.03,GBW.w+.2,GBW.h+.18,.06,!1);k.ie(e,gb.mat,0,GBW.y,.01,GBW.w,GBW.h,.02,!1);
+  // 게시판 위 작은 전구 줄
+  for(var li=0;li<7;li++)k.be(e,k.Je([0xffd166,0xe2455a,0x7fe3a8][li%3]),-GBW.w/2+li*GBW.w/6,GBW.y+GBW.h/2+.16,.06,.045);
   drawBoard();
   place(clock());
   try{window.mvShopKit&&window.mvShopKit(k)}catch(e){console.warn(e)}
@@ -6955,7 +6975,7 @@ body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius
  // 1층 버튼: 기차 타기, 방명록
  window.mvTrain=function(club,k2){
   var el=document.getElementById("trainbox");
-  if(club){el&&el.remove();closeGB();return}
+  if(club){el&&el.remove();closeGB();closeView();return}
   var app=document.getElementById("app");if(!app)return;
   if(!el){el=document.createElement("div");el.id="trainbox";el.innerHTML='<div class="grp"></div>';app.appendChild(el);S.label=""}
   label(clock());
@@ -6978,23 +6998,49 @@ body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius
   if(!a.length){x.fillStyle="#3a1d22";x.font="bold 26px sans-serif";x.fillText(en?"Be the first to sign!":"첫 방명록을 남겨 줘!",W/2,290)}
   a.forEach(function(o,i){var cx=20+(i%2)*310+145,cy=92+Math.floor(i/2)*140+60;x.save();x.translate(cx,cy);x.rotate(((i%3)-1)*.04);x.fillStyle="rgba(0,0,0,.18)";x.fillRect(-139,-54,290,120);x.fillStyle=cols[i];x.fillRect(-145,-60,290,120);x.fillStyle="#e2455a";x.beginPath();x.arc(0,-50,8,0,7);x.fill();
    x.fillStyle="#3a1d22";x.font="bold 22px sans-serif";x.fillText(PH[o.p][en?1:0],0,-6,272);x.fillStyle="#7a5a5f";x.font="18px sans-serif";x.fillText("- "+o.n,0,32,260);x.restore()});
-  if(gb.mat&&gb.mat.map)gb.mat.map.needsUpdate=!0}
+  x.fillStyle="rgba(58,29,34,.82)";x.fillRect(W/2-150,H-34,300,28);x.fillStyle="#ffe9a8";x.font="bold 17px sans-serif";x.fillText(en?"🔍 Tap to read":"🔍 눌러서 크게 보기",W/2,H-20);
+  if(gb.mat&&gb.mat.map)gb.mat.map.needsUpdate=!0;renderView()}
  function renderGB(){var el=document.getElementById("mvgb");if(!el||el.hidden)return;var ul=el.querySelector("ul");ul.textContent="";var a=list(),en=!ko();
   if(!a.length){var li=document.createElement("li");li.className="none";li.textContent=en?"No notes yet.":"아직 남긴 글이 없어.";ul.append(li)}
   a.slice(0,8).forEach(function(o){var li=document.createElement("li"),b=document.createElement("b");b.textContent=o.n;li.append(b,document.createTextNode(PH[o.p][en?1:0]));ul.append(li)})}
  function openGB(after){var app=document.getElementById("app"),K=kit&&kit.K();if(!app||!K)return;var en=!ko(),el=document.getElementById("mvgb");
   if(!el){el=document.createElement("div");el.id="mvgb";el.setAttribute("role","dialog");document.body.appendChild(el)}
-  var h='<button type="button" class="x" data-gb="close" aria-label="'+(en?"Close":"닫기")+'">✕</button><h3>'+(after?(en?"🎉 How was the ride?":"🎉 기차 여행 어땠어?"):(en?"📝 Guestbook":"📝 방명록"))+'</h3><p class="sub">'+(en?"Pick a line to pin on the board by the tree.":"한 줄 골라 트리 옆 게시판에 붙여 줘.")+'</p><div class="ph">';
+  var h='<button type="button" class="x" data-gb="close" aria-label="'+(en?"Close":"닫기")+'">✕</button><h3>'+(after?(en?"🎉 How was the ride?":"🎉 기차 여행 어땠어?"):(en?"📝 Guestbook":"📝 방명록"))+'</h3><p class="sub">'+(en?"Pick a line to pin on the board behind the tree.":"한 줄 골라 트리 뒤 게시판에 붙여 줘.")+'</p><div class="ph">';
   PH.forEach(function(p,i){h+='<button type="button" data-gb="'+i+'">'+p[en?1:0]+"</button>"});
   el.innerHTML=h+"</div><ul></ul>";el.hidden=!1;renderGB();
  }
  function closeGB(){var el=document.getElementById("mvgb");el&&(el.hidden=!0)}
+ // 게시판을 누르면 크게 펼쳐서 읽는 창
+ var NOTE=["#fff3a8","#ffd0dc","#c9f2e0","#d5e3ff","#ffe2bf","#f0d9ff"];
+ function openView(){var K=kit&&kit.K();if(!K)return;closeGB();var en=!ko(),el=document.getElementById("mvgbv");
+  if(!el){el=document.createElement("div");el.id="mvgbv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el)}
+  el.innerHTML='<div class="bd"><div class="hd"><h3>'+(en?"🎄 Merry Village Guestbook":"🎄 메리빌리지 방명록")+'</h3><button type="button" class="x" data-gb="vclose" aria-label="'+(en?"Close":"닫기")+'">✕</button></div><div class="notes"></div><div class="ft"><span class="cnt"></span><button type="button" class="wr" data-gb="write">'+(en?"✏️ Leave a note":"✏️ 나도 남기기")+"</button></div></div>";
+  el.hidden=!1;renderView();var x=el.querySelector(".x");x&&x.focus({preventScroll:!0})}
+ function closeView(){var el=document.getElementById("mvgbv");el&&(el.hidden=!0)}
+ function renderView(){var el=document.getElementById("mvgbv");if(!el||el.hidden)return;var box=el.querySelector(".notes");if(!box)return;var a=list(),en=!ko();box.textContent="";
+  if(!a.length){var p=document.createElement("p");p.className="none";p.textContent=en?"No notes yet. Be the first!":"아직 남긴 글이 없어. 첫 방명록을 남겨 줘!";box.append(p)}
+  a.forEach(function(o,i){var d=document.createElement("div"),t=document.createElement("p"),n=document.createElement("small");d.className="note";d.style.background=NOTE[i%6];d.style.setProperty("--r",((i%3)-1)*1.5+"deg");t.textContent=PH[o.p][en?1:0];n.textContent="- "+o.n;d.append(t,n);box.append(d)});
+  el.querySelector(".cnt").textContent=a.length?(en?a.length+" notes":a.length+"개의 방명록"):""}
+ // 게시판을 눌렀는지: 네 모서리를 화면에 비춰 본 사각형 안이면 연다
+ var GV=null;
+ function onBoard(cx,cy){var K=kit&&kit.K(),cam=kit&&kit.D;if(!K||!cam||K.floor===2||window.mvRiding||window.mvTowerOn)return!1;
+  var c=document.getElementById("world");if(!c)return!1;var r=c.getBoundingClientRect(),q=[];GV=GV||cam.position.clone();
+  // 카메라가 게시판 앞쪽에 있어야 한다
+  if(cam.position.x<GBW.x+.3)return!1;
+  for(var k2=0;k2<4;k2++){GV.set(GBW.x+.04,GBW.y+(k2<2?1:-1)*GBW.h/2,GBW.z+((k2===1||k2===2)?1:-1)*GBW.w/2);GV.project(cam);if(GV.z>1||GV.z<-1)return!1;q.push([r.left+(GV.x*.5+.5)*r.width,r.top+(.5-GV.y*.5)*r.height])}
+  var ins=!1;for(var i=0,j=3;i<4;j=i++){var xi=q[i][0],yi=q[i][1],xj=q[j][0],yj=q[j][1];if((yi>cy)!==(yj>cy)&&cx<(xj-xi)*(cy-yi)/(yj-yi)+xi)ins=!ins}
+  return ins}
+ var gdown=null;
+ document.addEventListener("pointerdown",function(e){gdown=e.target&&e.target.id==="world"?{x:e.clientX,y:e.clientY}:null},!0);
+ document.addEventListener("pointerup",function(e){var d=gdown;gdown=null;if(!d||!kit||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;if(onBoard(e.clientX,e.clientY))setTimeout(openView,0)},!0);
+ document.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse"||!e.target||e.target.id!=="world"||e.buttons)return;var on=onBoard(e.clientX,e.clientY);if(on!==!!e.target._gbh){e.target._gbh=on;e.target.style.cursor=on?"pointer":""}},{passive:!0});
  async function post(i){var now=Date.now(),en=!ko();if(now-G.lastPost<5000){kit.wt(en?"Wait a moment before posting again.":"잠깐 있다가 다시 남겨 줘.");return}G.lastPost=now;
   var note={p:i,n:myName(),at:now};G.mine={id:G.uid||"me",p:note.p,n:note.n,at:now};closeGB();drawBoard();Mn(PH[i][en?1:0]);kit.wt(en?"Pinned on the guestbook!":"방명록에 붙였어!");
   if(G.db&&G.uid&&!G.ro){try{await G.db.doc("guestbook/"+G.uid).set(note)}catch(e){G.ro=!0;kit.wt(en?"Couldn't save it. Only you can see it for now.":"저장할 수 없어서 지금은 나만 볼 수 있어.",3200)}}}
  document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-tr],[data-gb]");if(!b||!kit)return;
-  var t=b.dataset.tr,g=b.dataset.gb;if(t==="go")go();else if(t==="gb")openGB(!1);else if(g==="close")closeGB();else if(g!=null)post(+g)});
- document.addEventListener("keydown",function(e){e.key==="Escape"&&closeGB()});
+  var t=b.dataset.tr,g=b.dataset.gb;if(t==="go")go();else if(t==="gb")openView();else if(g==="close")closeGB();else if(g==="vclose")closeView();else if(g==="write"){closeView();openGB(!1)}else if(g!=null)post(+g)});
+ document.addEventListener("click",function(e){var v=document.getElementById("mvgbv");if(v&&!v.hidden&&e.target===v)closeView()});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeGB();closeView()}});
  (async function(){try{for(var n=0;n<100&&!(window.claude&&window.claude.use);n++)await new Promise(function(r){setTimeout(r,100)});if(!window.claude)return;
   window.claude.use("room").then(function(r){room=r;r&&S.code&&setCode(S.code)}).catch(function(){});
   var db=await window.claude.use("db");if(!db)return;var u=await window.claude.use("user");G.uid=u?await u.id():null;G.db=db;

@@ -23,4 +23,23 @@ body.touch:has(#mvgb:not([hidden])) #dock{visibility:hidden}
 #mvgb li b{color:#ffdc9b;font-weight:700;margin-right:5px}
 #mvgb .none{color:#c9bfd8}
 #mvgb .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:10px;background:#ffffff14;color:#fff1d8;border:0;font-size:15px;cursor:pointer}
+#mvgbv{position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;padding:16px;background:#0a0d23b3;backdrop-filter:blur(3px);animation:enter .18s ease both}
+#mvgbv[hidden]{display:none}
+#mvgbv .bd{width:min(640px,100%);max-height:calc(100% - 20px);display:flex;flex-direction:column;background:#c79a63;border:10px solid #5a3420;border-radius:14px;box-shadow:0 14px 40px #000a;overflow:hidden}
+#mvgbv .hd{display:flex;align-items:center;gap:8px;background:#3a1d22;padding:10px 10px 10px 16px}
+#mvgbv h3{flex:1;margin:0;color:#ffe9a8;font-size:18px}
+#mvgbv .x{width:38px;height:38px;border-radius:10px;background:#ffffff1f;color:#fff1d8;border:0;font-size:16px;cursor:pointer}
+#mvgbv .notes{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:18px}
+#mvgbv .note{position:relative;margin:0;padding:18px 12px 10px;color:#3a1d22;box-shadow:3px 4px 0 #0003;transform:rotate(var(--r,0deg))}
+#mvgbv .note:before{content:"";position:absolute;left:50%;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e2455a;box-shadow:0 1px 0 #0004}
+#mvgbv .note p{margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.35;word-break:keep-all}
+#mvgbv .note small{color:#7a5a5f;font-size:13px}
+#mvgbv .none{grid-column:1/-1;margin:30px 0;text-align:center;color:#3a1d22;font-weight:700}
+#mvgbv .ft{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#00000026}
+#mvgbv .cnt{flex:1;color:#3a1d22;font-size:13px;font-weight:700}
+#mvgbv .wr{font-family:inherit;min-height:42px;padding:0 16px;border-radius:12px;border:0;background:#8f293b;color:#fff1d8;font-size:14px;font-weight:700;cursor:pointer}
+body.touch #mvgbv{padding:10px}
+body.touch #mvgbv .notes{grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+body.touch #mvgbv .note p{font-size:14px}
+body:has(#mvgbv:not([hidden])) #trainbox,body:has(#mvgbv:not([hidden])) #mvt-chip,body:has(#mvgbv:not([hidden])) #joy{display:none!important}
 body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
