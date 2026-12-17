@@ -72,8 +72,13 @@ app = sub(app, 'to=location.protocol==="https:"||location.protocol==="http:"?new
 app = sub(app, '친구에게 이 HTML 파일을 보내 줘.', 'Claude의 공유 버튼으로 이 페이지 링크를 보내 줘.')
 app = sub(app, '각자 케이크를 꾸미고 김생크림과', '같은 링크로 들어온 친구들과')
 app = sub(app, '둘이서 노는 1인용 게임이야.', '한 집에서 함께 놀 수 있어.')
-app = sub(app, '김생크림이 자동으로 답해 주는 1인용 게임이야.', '혼자일 땐 김생크림이 놀아 주고, 친구가 오면 같이 놀 수 있어.')
+app = sub(app, '김생크림이 자동으로 답해 주는 1인용 게임이야.', '이장님은 늘 집에 있고, 친구가 오면 다 같이 놀 수 있어.')
 app = sub(app, '김생크림에게 초를 꽂거나', '김생크림이나 친구에게 초를 꽂거나')
+# 기본 NPC(이장님)는 친구가 와도 집에 남는다: 목록에 늘 넣고, 친구가 들고 날 때 1층 제자리로 돌려보낸다.
+# 이장님과의 초·하트·한 조각은 내 화면에서만 주고받는다 (다른 사람 화면의 이장님은 각자 따로).
+app = sub(app, 'gs=()=>Qn()?[At]:_t.people.filter(i=>i.slot!==K.slot)', 'gs=()=>Qn()?[At]:[At,..._t.people.filter(i=>i.slot!==K.slot)]')
+app = sub(app, 'Qn()&&vf(),uo&&Vn()', 'vf(),Qn()||Object.assign(At,{x:-1.91,y:-2.68,floor:1,dance:!1}),uo&&Vn()')
+app = sub(app, 'r!==Ui||!ps||!Qn()||o!==At', 'r!==Ui||!ps||o!==At')
 app = sub(app, '나가기 전에 저장해 둬.</p>', '나가기 전에 저장해 둬.</p><p><b>05　말풍선으로 수다</b><br>말하기 버튼이나 Enter를 누르고 한 줄을 보내면 내 케이크 머리 위에 5초 동안 떠.</p>')
 
 # DJ 안내 바 (이재춘): 방 화면을 그릴 때마다 window.mvDJ(2층인지, 한국어인지, 장르, BPM)를 부른다.
@@ -142,7 +147,7 @@ T = {
  '2층에서 장르를 누르면 방 전체의 음악이 바뀌어. 소리 크기는 각자 기기에서 조절해. 처음 계단을 오르면 음악이 켜져.':'On 2F, tap the genre to change the music for the whole room. Each device sets its own volume. Music starts the first time you climb the stairs.',
  '친구에게 한 조각':'A slice for a friend','김생크림이나 친구에게 초를 꽂거나 하트를 보내 봐. 서로 한 조각을 주면 사진이 생겨. 나가기 전에 저장해 둬.':'Give Fresh Cream Kim or a friend a candle or a heart. Swap slices to get a photo. Save it before you leave.',
  '05　말풍선으로 수다':'05　Chat with bubbles','말하기 버튼이나 Enter를 누르고 한 줄을 보내면 내 케이크 머리 위에 5초 동안 떠.':'Press Talk or Enter and send a line. It floats above your cake for 5 seconds.',
- '혼자일 땐 김생크림이 놀아 주고, 친구가 오면 같이 놀 수 있어.':'When you\'re alone, Fresh Cream Kim keeps you company. When friends come, you all play together.',
+ '이장님은 늘 집에 있고, 친구가 오면 다 같이 놀 수 있어.':'When you\'re alone or with friends, the Village Chief is always home to play.',
  '"알겠어"':'"Got it"','누구랑 놀까?':'Who do you want to hang out with?','어디로 갈까?':'Where to?','모두 들르면 명예 집주인!':'Visit them all to become an honorary host!','"명예 집주인"':'"Honorary host"',
  '장르를 바꾸면 조명도 달라져.':'Change the genre and the lights change too.','"테크노 136"':'"Techno 136"','"하우스 122"':'"House 122"','" BPM 틀기"':'" BPM · play"','댄스 플로어로 가기':'Go to the dance floor',
  '바닥을 눌러 걷고, 화면을 밀어 둘러봐.':'Tap the floor to walk, drag to look around.','"혼자"':'"Just you"','+"명"':'+" here"','"연결 중"':'"Connecting"',
