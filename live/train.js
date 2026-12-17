@@ -78,10 +78,20 @@
   // 타는 동안 카메라는 내 케이크를 방 쪽에서 따라간다
   if(cam===kit.D){var mine=kit.En.get(K.slot);
    if(S.riding&&mine){var P=mine.player.position,dx=-1.2-P.x,dz=1.5-P.z,l=Math.hypot(dx,dz)||1,tg=P.clone().set(P.x+dx/l*4.6,P.y+2.1,P.z+dz/l*4.6);
-    if(!S.cam)S.cam=cam.position.clone();S.cam.lerp(tg,.07);cam.position.copy(S.cam);cam.lookAt(P.x,P.y+.3,P.z);cam.updateMatrixWorld()}
+    if(!S.cam)S.cam=cam.position.clone();S.cam.lerp(tg,.07);cam.position.copy(S.cam);cam.lookAt(P.x,P.y+.3,P.z);cam.updateMatrixWorld();
+    // 게임은 카메라를 돌리기 전에 이름표 자리를 정해 둔다: 돌린 카메라로 이장님·친구 이름표를 다시 놓는다
+    retag(cam,K)}
    else S.cam=null;
+   window.mvRiding=!!(S.riding&&mine);
    // 카메라가 트리 가까이 오면 레일이 화면을 가리지 않게 잠시 숨긴다
    var c=cam.position,hr=Math.hypot(c.x-TX,c.z-TZ);trk&&(trk.visible=!(c.y<7.2&&hr<2.26*(1-.74*cl(c.y,0,6.9)/6.9)+.9))}
+ }
+ var RV=null;
+ function retag(cam,K){
+  for(var [slot,M] of kit.En){if(!M.tag||M._ride||slot===K.slot)continue;
+   RV=RV||M.player.position.clone();RV.copy(M.player.position);RV.y+=2.09;RV.project(cam);
+   var off=RV.z>=1||RV.z<=-1||Math.abs(RV.x)>1||Math.abs(RV.y)>1;M.tag.hidden=off;
+   if(!off)M.tag.style.transform="translate("+Math.round((RV.x*.5+.5)*innerWidth)+"px,"+Math.round((.5-RV.y*.5)*innerHeight)+"px) translate(-50%,-100%)"}
  }
  function apply(M,code,self,ck){
   var P=M.player,r=view(code,ck);if(!P)return;

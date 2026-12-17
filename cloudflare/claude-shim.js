@@ -3,6 +3,7 @@
 //   use("room") : presence(), peers(), onPeers(), connected()  ← 같은 방 사람들의 실시간 상태
 //   use("db")   : collection().orderBy().limit().onSnapshot()/get(), doc().set()/get()/update()/delete()
 //   use("user") : id()  ← 이 브라우저에 저장해 두는 익명 아이디
+//   use("downloads") : save({filename, data})  ← 브라우저 다운로드로 파일 저장
 // 방 이름은 주소의 ?room=이름 (없으면 main).
 (() => {
   const KEY = "mv-uid";
@@ -107,10 +108,21 @@
 
   let room = null, db = null;
   const user = { id: async () => uid };
+  // 파일 저장 (왁뿌 타워 정상 기념사진): 브라우저의 일반 다운로드로 받는다
+  const downloads = {
+    save: async ({ filename, data, mimeType }) => {
+      const url = URL.createObjectURL(new Blob([data], { type: mimeType || "application/octet-stream" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: String(filename || "download").replace(/[\\/:*?"<>|]/g, "_") });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return { status: "saved" };
+    },
+  };
   window.claude = {
     use: async name => name === "room" ? (room = room || makeRoom())
       : name === "db" ? (db = db || makeDb())
       : name === "user" ? user
+      : name === "downloads" ? downloads
       : null,
   };
 })();

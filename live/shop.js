@@ -89,7 +89,7 @@
   w&&w.addEventListener("pointerup",function(e){if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>10){down=null;return}down=null;var p=scr(NPC.x,1.1*SC,NPC.z);if(p&&Math.hypot(p.x-e.clientX,p.y-e.clientY)<Math.max(46,innerHeight*.07))setTimeout(goShop,0)});
  };
  // 3D 위치를 화면 좌표로
- function scr(x,y,z){if(!kit||!V)return null;var c=kit.D;V.set(x,y,z).project(c);if(V.z>1||V.z<-1)return null;return{x:(V.x+1)/2*innerWidth,y:(1-V.y)/2*innerHeight}}
+ function scr(x,y,z,strict){if(!kit||!V)return null;var c=kit.D;V.set(x,y,z).project(c);if(V.z>1||V.z<-1)return null;if(strict&&(Math.abs(V.x)>1||Math.abs(V.y)>1))return null;return{x:(V.x+1)/2*innerWidth,y:(1-V.y)/2*innerHeight}}
  function el(id,cls){var e=document.getElementById(id);if(!e){e=document.createElement(cls==="btn"?"button":"div");e.id=id;if(cls==="btn"){e.type="button";e.className="mvfloat mvworldbtn"}else e.className="mvfloat";e.hidden=!0;document.body.appendChild(e)}return e}
  function put(e,p,ax,ay){if(!p){e.hidden=!0;return}e.hidden=!1;var w=e.offsetWidth,h=e.offsetHeight,x=Math.max(8,Math.min(innerWidth-w-8,p.x-w*ax)),y=Math.max(60,Math.min(innerHeight-h-150,p.y-h*ay));e.style.transform="translate("+x+"px,"+y+"px)"}
 
@@ -98,13 +98,13 @@
   // 촛대리 살랑살랑, 불꽃 일렁
   var bd=npc.userData.body;bd.rotation.z=Math.sin(t*1.6)*.05;bd.position.y=.4+Math.abs(Math.sin(t*1.6))*.03;
   flame.scale.set(1+Math.sin(t*13)*.07,1+Math.sin(t*9.3)*.12,1+Math.cos(t*11)*.07);glow.lookAt(cam.position);npc.updateMatrixWorld(!0);
-  var on=K&&K.floor===1&&!window.mvTowerOn&&document.getElementById("dock");
+  var on=K&&K.floor===1&&!window.mvTowerOn&&!window.mvRiding&&document.getElementById("dock");
   menu();
   var ch=document.getElementById("mvt-chip"),cs=ch&&ch.querySelector("span");if(cs&&!cs.dataset.mv){cs.dataset.mv=1;var tx=cs.textContent.replace(/^\s*\S+\s*/,"");cs.innerHTML='<i class="d" aria-hidden="true">🚪</i>'+tx}
   // 이름표와 말풍선
-  var tag=el("mvnpctag");tag.textContent=ko()?"촛대리":"Candle Clerk";put(tag,on?scr(NPC.x,2.3*SC,NPC.z):null,.5,1);
+  var tag=el("mvnpctag");tag.textContent=ko()?"촛대리":"Candle Clerk";put(tag,on?scr(NPC.x,2.3*SC,NPC.z,1):null,.5,1);
   var d=on?dist(K):99,say=el("mvnpcsay");
-  if(d<2.4){if(!greeted)greeted=t;say.textContent=ko()?"반짝이는 프리미엄 스킨 구경할래? ✦":"Want to see sparkly premium skins? ✦";put(say,t-greeted<6?scr(NPC.x,2.3*SC+.45,NPC.z):null,.5,1)}else{greeted=0;say.hidden=!0}
+  if(d<2.4){if(!greeted)greeted=t;say.textContent=ko()?"반짝이는 프리미엄 스킨 구경할래? ✦":"Want to see sparkly premium skins? ✦";put(say,t-greeted<6?scr(NPC.x,2.3*SC+.45,NPC.z,1):null,.5,1)}else{greeted=0;say.hidden=!0}
   // 가까이 오면 촛대리 옆에 상점 버튼
   var sb=el("mvshopnear","btn");if(!sb.dataset.on){sb.dataset.on=1;sb.classList.add("shop");sb.addEventListener("click",function(){openShop()})}
   sb.innerHTML='🕯️ '+(ko()?"촛대리 상점 열기":"Open the shop");put(sb,on&&d<1.8?scr(NPC.x+.85,1.2*SC,NPC.z):null,0,.5);

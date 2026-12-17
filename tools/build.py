@@ -239,5 +239,16 @@ out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + MOBILE + TR
 for _a, _b in [('Give Fresh Cream Kim', 'Give the Village Chief'), ('host, Fresh Cream Kim', 'host, the Village Chief'),
                ('alone, Fresh Cream Kim', 'alone, the Village Chief'), ('Fresh Cream Kim', 'Village Chief'), ('김생크림', '이장님'), ("if(people.size>=4)return {error:'full'};", "if(people.size>=15)return {error:'full'};")]:
     out = out.replace(_a, _b)
+# 왁뿌 타워(팀원 작업, cloudflare/extra/tower.js) 연결. 자세한 설명은 docs/tower-index-changes.md
+HOOK = ('try{window.mvHook&&window.mvHook({R:R,scene:b,cam:D,room:L,House:House,me:()=>K,mp:()=>MP,who:(pe,lk)=>{try{return ir({slot:mpSlot(pe),look:lk})}catch(_w){return""}},'
+        'cake:Tf,walk:sh,T:{Mesh:Ht,Box:Ci,Mat:Qs,Basic:Ii,Group:kn,Scene:Fr,Cam:zt,Color:et,V3:Q,Cyl:Hs,Sph:ts,Dir:Yr,Hemi:Qr,Point:Vr,Plane:es,Tex:Or,Ray:Wr,Fog:Ur,SRGB:tn}})}catch(_e){console.warn(_e)}')
+for _a, _b, _n in [
+    ('function Qf(){Cl=performance.now()+2500}window.mvTrainKit', 'function Qf(){Cl=performance.now()+2500}' + HOOK + 'window.mvTrainKit', 2),
+    ('return{twinkle:Qf,draw:zf,', 'return{twinkle:Qf,draw:(c,v,w)=>{window.mvTowerOn||zf(c,v,w)},', 2),
+    ('i.slot===K.slot?"나":gl[i.look[2]]+" "+i.slot+"호":"친구"', 'i.slot===K.slot?"나":(window.mvNick&&window.mvNick(i.slot)||gl[i.look[2]]+" "+i.slot+"호"):"친구"', 1),
+    ('i.slot===K.slot?"Me":gl[i.look[2]]+" #"+i.slot:"Friend"', 'i.slot===K.slot?"Me":(window.mvNick&&window.mvNick(i.slot)||gl[i.look[2]]+" #"+i.slot):"Friend"', 1),
+    ('<script>{const lp=document.getElementById("langpick");', '<script src="tower.js?v=9"></script><script>{const lp=document.getElementById("langpick");', 1)]:
+    assert out.count(_a) == _n, (_a[:50], out.count(_a))
+    out = out.replace(_a, _b)
 open(OUT, 'w', encoding='utf8').write(out)
 print('written', len(out))
