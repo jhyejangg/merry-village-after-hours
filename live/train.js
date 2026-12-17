@@ -54,6 +54,7 @@
   k.P(e,0x5a3420,0,.95,-.45,.035,.035,1.9,8,!1).rotation.x=-.3;
   drawBoard();
   place(clock());
+  try{window.mvShopKit&&window.mvShopKit(k)}catch(e){console.warn(e)}
   // 게임이 케이크를 다 그린 뒤, 화면에 그리기 직전에 탄 사람을 기차 위로 옮긴다
   var before=b.onBeforeRender;
   b.onBeforeRender=function(r,sc,cam){try{frame(cam)}catch(e){}return before.apply(this,arguments)};
@@ -128,15 +129,15 @@
   var el=document.getElementById("trainbox");
   if(club){el&&el.remove();closeGB();return}
   var app=document.getElementById("app");if(!app)return;
-  if(!el){el=document.createElement("div");el.id="trainbox";app.appendChild(el);S.label=""}
+  if(!el){el=document.createElement("div");el.id="trainbox";el.innerHTML='<div class="grp"></div>';app.appendChild(el);S.label=""}
   label(clock());
  };
- function label(ck){var el=document.getElementById("trainbox");if(!el)return;el.hidden=!!window.mvTowerOn||S.riding&&!(Math.floor(S.code/8)===ck.c+1||ck.t<4);var K=ko(),txt,on=!1;
+ function label(ck){var el=document.getElementById("trainbox");if(!el)return;el.hidden=!!window.mvTowerOn;var K=ko(),txt,on=!1;
   if(S.code){var rc=Math.floor(S.code/8),w=Math.ceil(rc*CYC+4-ck.tc);on=!0;
    if(w>0)txt=K?w+"초 뒤 출발 · 내리기":"Leaves in "+w+"s · Get off";else txt=K?"기차 타는 중":"Riding"}
   else txt=S.walk?(K?"기차역으로 가는 중":"Walking over"):(K?"트리 기차 타기":"Ride the tree train");
   var h='<button type="button" class="tr'+(on?" on":"")+'" data-tr="go"><span class="e" aria-hidden="true">🚂</span>'+txt+'</button><button type="button" data-tr="gb"><span class="e" aria-hidden="true">📝</span>'+(K?"방명록":"Guestbook")+"</button>";
-  if(h!==S.label){S.label=h;el.innerHTML=h}}
+  if(h!==S.label){S.label=h;el.firstChild.innerHTML=h}}
 
  // 방명록: 정해진 문구만 남길 수 있다. 한 사람당 가장 최근 한 줄
  function clean(id,d){if(!d)return null;var p=d.p,n=typeof d.n==="string"?d.n.replace(/[^ -~가-힣ㄱ-ㅎ#]/g,"").trim().slice(0,16):"";if(!(Number.isInteger(p)&&p>=0&&p<PH.length)||!n)return null;return{id:id,p:p,n:n,at:+d.at||0}}
