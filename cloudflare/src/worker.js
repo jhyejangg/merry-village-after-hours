@@ -24,6 +24,11 @@ const MAX_SOCKETS = 200;         // 저장소에 동시에 붙을 수 있는 창
 const MAX_MSG = 8192;            // 메시지 하나의 최대 길이
 const MAX_PRESENCE = 1500;       // 한 사람 상태의 최대 길이 (연결마다 붙여 두는 정보는 2KB까지)
 const MAX_DOC = 2048;            // 저장 문서 하나의 최대 길이
+// 도배 방지: 창 하나가 보낼 수 있는 메시지 수 (게임은 많아야 초당 13개쯤 보낸다)
+const RATE = 20;                 // 1초에 채워지는 개수
+const BURST = 40;                // 한꺼번에 몰아 보낼 수 있는 개수
+const KICK_DROPS = 100;          // 10초 안에 이만큼 넘치면 연결을 끊는다
+const SAY_GAP = 1500;            // 말풍선(채팅)은 1.5초에 하나 (게임은 2초에 하나만 보낸다)
 const SEG = /^[A-Za-z0-9_-]{1,64}$/;
 const FIELD = /^[A-Za-z0-9_]{1,32}$/;
 
@@ -31,6 +36,7 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.flow = new WeakMap();   // 창마다 남은 메시지 수 (서버가 잠들었다 깨면 처음부터 다시 센다)
     this.sql.exec("CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (col, id))");
   }
 
@@ -78,7 +84,20 @@ export class Room extends DurableObject {
     }
   }
 
+  // 창마다 토큰을 채워 두고 메시지 하나에 하나씩 쓴다. 다 쓰면 버리고, 계속 넘치면 끊는다.
+  allow(ws) {
+    const now = Date.now();
+    let f = this.flow.get(ws);
+    if (!f) { f = { tokens: BURST, t: now, drops: 0, since: now }; this.flow.set(ws, f); }
+    f.tokens = Math.min(BURST, f.tokens + (now - f.t) / 1000 * RATE); f.t = now;
+    if (f.tokens >= 1) { f.tokens -= 1; return true; }
+    if (now - f.since > 10000) { f.drops = 0; f.since = now; }
+    if (++f.drops >= KICK_DROPS) { try { ws.close(4008, "too fast"); } catch {} }
+    return false;
+  }
+
   async webSocketMessage(ws, raw) {
+    if (!this.allow(ws)) return;
     if (typeof raw !== "string" || raw.length > MAX_MSG) return;
     let m;
     try { m = JSON.parse(raw); } catch { return; }
@@ -87,8 +106,14 @@ export class Room extends DurableObject {
 
     // 실시간 상태
     if (m.t === "presence") {
-      if (!m.p || typeof m.p !== "object" || JSON.stringify(m.p).length > MAX_PRESENCE) return;
-      a.p = m.p; a.at = Date.now();
+      if (!m.p || typeof m.p !== "object" || Array.isArray(m.p) || JSON.stringify(m.p).length > MAX_PRESENCE) return;
+      const now = Date.now(), old = a.p || {};
+      // 새 말풍선이 너무 잦으면 말풍선만 지난 것으로 되돌린다 (위치는 그대로 받는다)
+      const n = v => v && typeof v === "object" ? v.n : undefined;
+      if (n(m.p.say) !== undefined && n(m.p.say) !== n(old.say)) {
+        if (now - (a.sayAt || 0) < SAY_GAP) { if (old.say) m.p.say = old.say; else delete m.p.say; } else a.sayAt = now;
+      }
+      a.p = m.p; a.at = now;
       ws.serializeAttachment(a);
       this.broadcast({ t: "p", peer: a.peer, presence: a.p, at: a.at }, ws);
       return;
