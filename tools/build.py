@@ -219,5 +219,9 @@ SHOP = open(os.path.join(ROOT, 'tools', 'shop.html'), encoding='utf8').read()
 open(os.path.join(ROOT, 'live', 'shop.css'), 'w', encoding='utf8').write(SHOP.split('<style>',1)[1].split('</style>',1)[0].strip() + '\n')
 open(os.path.join(ROOT, 'live', 'shop.js'), 'w', encoding='utf8').write(SHOP.split('<script>',1)[1].split('</script>',1)[0].strip() + '\n')
 out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + MOBILE + TRAIN + SHOP + PICK + '</body></html>'
+# 기본 NPC 이름: 김생크림 → 이장님 (모습은 tools/shop.html의 mvChief)
+for _a, _b in [('Give Fresh Cream Kim', 'Give the Village Chief'), ('host, Fresh Cream Kim', 'host, the Village Chief'),
+               ('alone, Fresh Cream Kim', 'alone, the Village Chief'), ('Fresh Cream Kim', 'Village Chief'), ('김생크림', '이장님')]:
+    out = out.replace(_a, _b)
 open(OUT, 'w', encoding='utf8').write(out)
 print('written', len(out))

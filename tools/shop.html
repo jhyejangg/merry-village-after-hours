@@ -156,6 +156,7 @@ body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#m
   var halo=k.oe(128,128,function(c){var g=c.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,"rgba(255,214,120,.75)");g.addColorStop(.4,"rgba(255,170,60,.25)");g.addColorStop(1,"rgba(255,150,40,0)");c.fillStyle=g;c.fillRect(0,0,128,128)},!0,!0);
   glow=k.ie(body,halo,0,1.43,0,1.1,1.1,.001,!1);
   V=cyl.position.clone();
+  try{window.mvChief&&window.mvChief(k)}catch(e){console.warn(e)}
   var before=b.onBeforeRender;b.onBeforeRender=function(r,sc,cam){try{frame(cam)}catch(e){}return before.apply(this,arguments)};
   var w=document.getElementById("world");
   w&&w.addEventListener("pointerdown",function(e){down={x:e.clientX,y:e.clientY,t:performance.now()}});
@@ -191,5 +192,67 @@ body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#m
   var p=null;if(show){var e=cam.matrixWorld.elements,rx=e[0],rz=e[2],l=Math.hypot(rx,rz)||1;p=scr(TREE.x+rx/l*2.5,2.4,TREE.z+rz/l*2.5)}
   if(p){tb.textContent="✦ "+label;put(tb,p,0,.5);document.body.classList.add("mv-treebtn")}else{tb.hidden=!0;document.body.classList.remove("mv-treebtn")}
  }
+})();
+// 기본 NPC(혼자일 때 놀아 주는 케이크)를 대머리 이장님으로: 원래 케이크 몸통(bun)은 숨기고,
+// 발과 '초 꽂기' 초는 그대로 둔 채 그 자리에 이장님을 세운다. 이름표는 '이장님'.
+(function(){
+ var ko=function(){return (document.documentElement.lang||"ko").indexOf("en")!==0};
+ window.mvChief=function(k){
+  var cur=null,C=null,mu=null,waves=[],cherry=null,faceMat=null,arcMats=null;
+  function tex(){if(faceMat)return faceMat;faceMat=k.oe(512,256,function(x,W,H){
+   x.fillStyle="#f7b6c8";x.fillRect(0,0,512,256);
+   x.fillStyle="#fffaf2";x.fillRect(0,190,512,40);
+   for(var i=0;i<32;i++){x.fillStyle=i%2?"#e2455a":"#2f9e64";x.beginPath();x.arc(8+i*16,210,6,0,7);x.fill()}
+   x.fillStyle="rgba(0,0,0,.08)";x.fillRect(0,230,512,26);
+   // 올리브색 조끼
+   x.fillStyle="#6b7a3a";x.beginPath();x.moveTo(60,0);x.lineTo(196,0);x.lineTo(214,188);x.lineTo(60,188);x.closePath();x.fill();x.beginPath();x.moveTo(452,0);x.lineTo(316,0);x.lineTo(298,188);x.lineTo(452,188);x.closePath();x.fill();
+   x.strokeStyle="#4e5a28";x.lineWidth=4;x.strokeRect(332,120,60,44);
+   x.fillStyle="#c9a14a";for(var yy=8;yy<186;yy+=14){x.fillRect(196+yy*.09,yy,5,7);x.fillRect(311-yy*.09,yy,5,7)}
+   // 볼 (웃는 눈은 3D 선으로 따로 그린다)
+   var fx=256,fy=104;
+   x.fillStyle="rgba(255,120,150,.55)";x.beginPath();x.ellipse(fx-62,fy+20,16,9,0,0,7);x.ellipse(fx+62,fy+20,16,9,0,0,7);x.fill();
+  });return faceMat}
+  function arcs(){if(arcMats)return arcMats;arcMats=[0,1,2].map(function(){return k.oe(128,128,function(x){x.strokeStyle="#ffe08a";x.lineWidth=9;x.lineCap="round";x.beginPath();x.arc(64,118,52,-Math.PI*.78,-Math.PI*.22);x.stroke()},!0,!0)});return arcMats}
+  function build(E){
+   var w=E.cakeBody;E.bun.visible=!1;E.candleG.position.y=1.43;
+   C=k.pe(w,0,.053,0);C.scale.set(.7,.95,.7);
+   var cream=0xfff6f0;
+   var body=k.P(C,tex(),0,.6775,0,1,1,1.05,48,!1);body.rotation.y=Math.PI;
+   k.P(C,0xe8c08a,0,.16,0,1,.95,.08,48,!1);
+   k.P(C,cream,0,1.2,0,1,1,.02,48,!1);
+   for(var i=0;i<26;i++){var a=i/26*Math.PI*2;k.be(C,cream,Math.sin(a)*.97,1.2,Math.cos(a)*.97,.11,.085,.11,!1)}
+   // 녹아내리는 크림
+   [[.75,.55],[1.15,.85],[1.6,.4],[2.1,.7],[2.6,.95],[3.14,.6],[3.7,.8],[4.2,.5],[4.7,.9],[5.2,.65],[5.6,.45]].forEach(function(d){var x0=Math.sin(d[0])*1.02,z0=Math.cos(d[0])*1.02;k.P(C,cream,x0,1.2-d[1]/2,z0,.09,.07,d[1],10,!1);k.be(C,cream,x0,1.2-d[1],z0,.1,.125,.1,!1)});
+   var pd=k.P(C,cream,0,-.04,0,1.45,1.5,.04,40,!1);pd.scale.z*=.85;k.be(C,cream,1.25,-.03,.55,.18,.045,.18,!1);
+   // 웃는 눈: 게임 케이크처럼 3D 선으로
+   [-1,1].forEach(function(sd){var ex=sd*.3,pts=[];for(var j=0;j<=6;j++){var a=Math.PI*(1.15+.7*j/6),x=ex+Math.cos(a)*.11,y=.79-Math.sin(a)*.08;pts.push([x,y,Math.sqrt(1-x*x)+.015])}
+    for(j=0;j<6;j++)k.Le(C,0x3a1d22,pts[j],pts[j+1],.028,!1)});
+   // 까만 팔자 콧수염
+   mu=k.pe(C,0,.705,1.0);var mm=0x030203;
+   k.be(mu,mm,0,.01,0,.12,.06,.06,!1);
+   [-1,1].forEach(function(s){k.be(mu,mm,s*.2,-.01,-.02,.17,.065,.06,!1).rotation.z=s*.18;k.be(mu,mm,s*.37,.03,-.09,.075,.055,.05,!1);k.be(mu,mm,s*.43,.085,-.12,.045,.045,.04,!1)});
+   // 반짝이는 대머리, 체리, 땀방울
+   var hd=k.pe(C,0,1.2,0);hd.scale.set(1,.7/.95,1);
+   k.be(hd,0xf4b3c4,0,0,0,.98,.54,.98,!1);
+   k.be(hd,k.Je(0xffffff),-.3,.49,.3,.18,.05,.11,!1);
+   cherry=k.pe(hd,.42,.5,.2);k.be(cherry,0xd81b3c,0,0,0,.2,.2,.2,!1);k.Le(cherry,0x3d8a33,[.03,.15,0],[.16,.36,0],.025,!1);
+   k.be(hd,0xbfe6ff,-.62,.3,.55,.07,.1,.07,!1);
+   // 머리 위로 퍼지는 방송 신호
+   waves=arcs().map(function(m){return k.ie(hd,m,-.05,.95,.2,.8,.8,.001,!1)});
+   E.tag&&E.tag.lastChild&&(E.tag.lastChild.textContent=ko()?"이장님":"Village Chief");
+  }
+  var before=k.b.onBeforeRender;k.b.onBeforeRender=function(r,sc,cam){try{tick(cam)}catch(e){}return before.apply(this,arguments)};
+  function tick(cam){
+   if(cam!==k.D)return;var E=k.En.get(0);
+   if(E!==cur){cur=E;C=null;if(E)build(E)}
+   if(!E||!C)return;
+   var t=performance.now()/1000,talk=t%4<2.6;
+   C.rotation.x=E.bun.rotation.x;C.rotation.z=E.bun.rotation.z;
+   mu.rotation.z=talk?Math.sin(t*16)*.12:0;mu.scale.y=talk?1+Math.abs(Math.sin(t*12))*.25:1;
+   cherry.rotation.z=Math.sin(t*5)*.25;
+   waves.forEach(function(w,i){var p=talk?(t*1.6+i/3)%1:0;w.material.opacity=talk?(1-p)*.95:0;var s=(.55+p*.7);w.scale.set(s,s,.001);w.lookAt(cam.position)});
+   C.updateMatrixWorld(!0);
+  }
+ };
 })();
 </script>
