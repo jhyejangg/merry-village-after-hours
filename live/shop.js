@@ -123,6 +123,26 @@
 // 발과 '초 꽂기' 초는 그대로 둔 채 그 자리에 이장님을 세운다. 이름표는 '이장님'.
 (function(){
  var ko=function(){return (document.documentElement.lang||"ko").indexOf("en")!==0};
+ // 2D 그림(기념사진, 친구 목록, 초대장)에 쓰는 이장님: 게임의 케이크 그림과 같은 36x36 크기
+ window.mvChiefSVG=function(lit){
+  var h='<ellipse cx="18" cy="33" rx="15" ry="2.4" fill="#27110d" opacity=".1"/><ellipse cx="18" cy="31.7" rx="15.6" ry="2.3" fill="#fff6f0"/>'
+   +'<ellipse cx="12.4" cy="31.6" rx="2.1" ry="1.9" fill="#643423"/><ellipse cx="23.6" cy="31.6" rx="2.1" ry="1.9" fill="#643423"/>'
+   +'<path d="M6 15V28.6Q6 30.6 18 30.6Q30 30.6 30 28.6V15Z" fill="#f7b6c8"/>'
+   +'<path d="M6 15H11.2L12.2 26H6Z" fill="#6b7a3a"/><path d="M30 15H24.8L23.8 26H30Z" fill="#6b7a3a"/>'
+   +'<rect x="6" y="26" width="24" height="2.3" fill="#fffaf2"/>';
+  for(var i=0;i<14;i++)h+='<circle cx="'+(7+i*1.7).toFixed(1)+'" cy="27.15" r=".55" fill="'+(i%2?"#e2455a":"#2f9e64")+'"/>';
+  h+='<path d="M12.4 20.4q1.7-1.9 3.4 0M20.2 20.4q1.7-1.9 3.4 0" stroke="#3a1d22" stroke-width=".8" fill="none" stroke-linecap="round"/>'
+   +'<ellipse cx="10.9" cy="21.9" rx="1.4" ry=".8" fill="#ff7896" opacity=".55"/><ellipse cx="25.1" cy="21.9" rx="1.4" ry=".8" fill="#ff7896" opacity=".55"/>'
+   +'<path d="M18 22.7C16.5 21.7 13.5 21.8 12 23.7C11.3 23 10.4 23.1 10.2 23.9C10.6 25.5 13.8 25.7 16.4 24.7C17.2 24.4 17.7 24 18 23.7C18.3 24 18.8 24.4 19.6 24.7C22.2 25.7 25.4 25.5 25.8 23.9C25.6 23.1 24.7 23 24 23.7C22.5 21.8 19.5 21.7 18 22.7Z" fill="#0a0608"/>';
+  if(lit)h+='<rect x="24.45" y="4.2" width="1.85" height="9.1" rx=".6" fill="#f3d6ae"/><path stroke="#b12527" stroke-width="1.04" d="M24.47 6l1.8 -1m-1.8 3.4 1.8 -1m-1.8 3.4 1.8 -1"/><path d="M25.4 4.6v-1.1" stroke="#311c1c" stroke-width=".4"/><g class="flame"><path fill="#ff9d2c" d="M25.6 0c-1.4 1.5-2.9 4.1-.2 4.1 2.6 0 .5-3.2.2-4.1"/><ellipse fill="#fff1ad" cx="25.4" cy="2.7" rx=".72" ry="1.3"/></g>';
+  h+='<path d="M5.6 15.2A12.4 7.4 0 0 1 30.4 15.2Z" fill="#f4b3c4"/>'
+   +'<ellipse cx="13.4" cy="10.4" rx="2.3" ry=".8" fill="#fff" opacity=".9"/><path d="M9.3 11.3q.9 1.2 0 1.9q-.9-.7 0-1.9Z" fill="#bfe6ff"/>';
+  [[7.3,3.6],[12.9,2.6],[17.4,4.2],[22.8,3],[28.6,2.4]].forEach(function(d){h+='<path d="M'+(d[0]-.85)+' 15.4v'+d[1]+'a.85 .85 0 0 0 1.7 0v-'+d[1]+'Z" fill="#fff6f0"/>'});
+  for(i=0;i<16;i++)h+='<circle cx="'+(6+i*1.6).toFixed(1)+'" cy="15.3" r=".95" fill="#fff6f0" stroke="#e8d3c6" stroke-width=".2"/>';
+  h+='<path d="M21.7 7.4q.9-2.4 2.5-3.4" stroke="#3d8a33" stroke-width=".6" fill="none" stroke-linecap="round"/><circle cx="21.4" cy="8.5" r="1.9" fill="#d81b3c"/><circle cx="20.8" cy="7.9" r=".5" fill="#fff" opacity=".6"/>';
+  [1.6,3.2,4.8].forEach(function(r){var x=(r*.707).toFixed(2),d='M'+(16.6-x)+' '+(7.6-x)+'A'+r+' '+r+' 0 0 1 '+(16.6+ +x)+' '+(7.6-x);h+='<path d="'+d+'" stroke="#4a2626" stroke-opacity=".45" stroke-width="1.35" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="#fbecc0" stroke-width=".85" fill="none" stroke-linecap="round"/>'});
+  return '<svg xmlns="http://www.w3.org/2000/svg" class="art" aria-hidden="true" viewBox="0 0 36 36">'+h+'</svg>';
+ };
  window.mvChief=function(k){
   var cur=null,C=null,mu=null,waves=[],cherry=null,faceMat=null,arcMats=null,WP=null;
   function tex(){if(faceMat)return faceMat;faceMat=k.oe(512,256,function(x,W,H){

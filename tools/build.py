@@ -79,6 +79,11 @@ app = sub(app, '김생크림에게 초를 꽂거나', '김생크림이나 친구
 app = sub(app, 'gs=()=>Qn()?[At]:_t.people.filter(i=>i.slot!==K.slot)', 'gs=()=>Qn()?[At]:[At,..._t.people.filter(i=>i.slot!==K.slot)]')
 app = sub(app, 'Qn()&&vf(),uo&&Vn()', 'vf(),Qn()||Object.assign(At,{x:-1.91,y:-2.68,floor:1,dance:!1}),uo&&Vn()')
 app = sub(app, 'r!==Ui||!ps||!Qn()||o!==At', 'r!==Ui||!ps||o!==At')
+# 2D 그림(기념사진, 친구 목록, 초대장)의 이장님: window.mvChiefSVG (tools/shop.html)
+app = sub(app, 'ai=[t,n].map(a=>({look:[...a.look],lit:a.lit,floor:a.floor}))', 'ai=[t,n].map(a=>({look:[...a.look],lit:a.lit,floor:a.floor,chief:a.slot===0}))')
+app = sub(app, 'let u=co(l.look,l.lit)', 'let u=(l.chief&&window.mvChiefSVG?window.mvChiefSVG(l.lit):co(l.look,l.lit))')
+app = sub(app, 'co(i.look,i.lit)+ir(i)', '(i.slot===0&&window.mvChiefSVG?window.mvChiefSVG(i.lit):co(i.look,i.lit))+ir(i)')
+app = sub(app, 'co([0,0,7,1])', '(window.mvChiefSVG?window.mvChiefSVG():co([0,0,7,1]))')
 app = sub(app, '나가기 전에 저장해 둬.</p>', '나가기 전에 저장해 둬.</p><p><b>05　말풍선으로 수다</b><br>말하기 버튼이나 Enter를 누르고 한 줄을 보내면 내 케이크 머리 위에 5초 동안 떠.</p>')
 
 # DJ 안내 바 (이재춘): 방 화면을 그릴 때마다 window.mvDJ(2층인지, 한국어인지, 장르, BPM)를 부른다.
