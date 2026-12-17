@@ -247,7 +247,7 @@ for _a, _b, _n in [
     ('return{twinkle:Qf,draw:zf,', 'return{twinkle:Qf,draw:(c,v,w)=>{window.mvTowerOn||zf(c,v,w)},', 2),
     ('i.slot===K.slot?"나":gl[i.look[2]]+" "+i.slot+"호":"친구"', 'i.slot===K.slot?"나":(window.mvNick&&window.mvNick(i.slot)||gl[i.look[2]]+" "+i.slot+"호"):"친구"', 1),
     ('i.slot===K.slot?"Me":gl[i.look[2]]+" #"+i.slot:"Friend"', 'i.slot===K.slot?"Me":(window.mvNick&&window.mvNick(i.slot)||gl[i.look[2]]+" #"+i.slot):"Friend"', 1),
-    ('<script>{const lp=document.getElementById("langpick");', '<script src="tower.js?v=9"></script><script>{const lp=document.getElementById("langpick");', 1)]:
+    ('<script>{const lp=document.getElementById("langpick");', '<script src="tower.js?v=9"></script><script src="title.js?v=3"></script><script>{const lp=document.getElementById("langpick");', 1)]:
     assert out.count(_a) == _n, (_a[:50], out.count(_a))
     out = out.replace(_a, _b)
 open(OUT, 'w', encoding='utf8').write(out)
