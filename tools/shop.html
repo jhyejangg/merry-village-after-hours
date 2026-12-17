@@ -198,7 +198,7 @@ body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#m
 (function(){
  var ko=function(){return (document.documentElement.lang||"ko").indexOf("en")!==0};
  window.mvChief=function(k){
-  var cur=null,C=null,mu=null,waves=[],cherry=null,faceMat=null,arcMats=null;
+  var cur=null,C=null,mu=null,waves=[],cherry=null,faceMat=null,arcMats=null,WP=null;
   function tex(){if(faceMat)return faceMat;faceMat=k.oe(512,256,function(x,W,H){
    x.fillStyle="#f7b6c8";x.fillRect(0,0,512,256);
    x.fillStyle="#fffaf2";x.fillRect(0,190,512,40);
@@ -212,7 +212,8 @@ body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#m
    var fx=256,fy=104;
    x.fillStyle="rgba(255,120,150,.55)";x.beginPath();x.ellipse(fx-62,fy+20,16,9,0,0,7);x.ellipse(fx+62,fy+20,16,9,0,0,7);x.fill();
   });return faceMat}
-  function arcs(){if(arcMats)return arcMats;arcMats=[0,1,2].map(function(){return k.oe(128,128,function(x){x.strokeStyle="#ffe08a";x.lineWidth=9;x.lineCap="round";x.beginPath();x.arc(64,118,52,-Math.PI*.78,-Math.PI*.22);x.stroke()},!0,!0)});return arcMats}
+  function arcs(){if(arcMats)return arcMats;// 와이파이 모양: 같은 중심에서 커지는 곡선 세 개 (한 장에 하나씩, 따로 깜빡이게)
+   arcMats=[30,68,106].map(function(r){return k.oe(256,256,function(x){x.lineCap="round";[["rgba(70,30,30,.45)",29],["#fbecc0",21]].forEach(function(s){x.strokeStyle=s[0];x.lineWidth=s[1];x.beginPath();x.arc(128,214,r,-Math.PI*.76,-Math.PI*.24);x.stroke()})},!0,!0)});return arcMats}
   function build(E){
    var w=E.cakeBody;E.bun.visible=!1;E.candleG.position.y=1.43;
    C=k.pe(w,0,.053,0);C.scale.set(.7,.95,.7);
@@ -238,19 +239,22 @@ body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#m
    cherry=k.pe(hd,.42,.5,.2);k.be(cherry,0xd81b3c,0,0,0,.2,.2,.2,!1);k.Le(cherry,0x3d8a33,[.03,.15,0],[.16,.36,0],.025,!1);
    k.be(hd,0xbfe6ff,-.62,.3,.55,.07,.1,.07,!1);
    // 머리 위로 퍼지는 방송 신호
-   waves=arcs().map(function(m){return k.ie(hd,m,-.05,.95,.2,.8,.8,.001,!1)});
+   waves=arcs().map(function(m){return k.ie(hd,m,0,1.25,0,1.9,1.9,.001,!1)});
    E.tag&&E.tag.lastChild&&(E.tag.lastChild.textContent=ko()?"이장님":"Village Chief");
   }
   var before=k.b.onBeforeRender;k.b.onBeforeRender=function(r,sc,cam){try{tick(cam)}catch(e){}return before.apply(this,arguments)};
   function tick(cam){
    if(cam!==k.D)return;var E=k.En.get(0);
+   if(!WP)WP=cam.position.clone();
    if(E!==cur){cur=E;C=null;if(E)build(E)}
    if(!E||!C)return;
    var t=performance.now()/1000,talk=t%4<2.6;
    C.rotation.x=E.bun.rotation.x;C.rotation.z=E.bun.rotation.z;
    mu.rotation.z=talk?Math.sin(t*16)*.12:0;mu.scale.y=talk?1+Math.abs(Math.sin(t*12))*.25:1;
    cherry.rotation.z=Math.sin(t*5)*.25;
-   waves.forEach(function(w,i){var p=talk?(t*1.6+i/3)%1:0;w.material.opacity=talk?(1-p)*.95:0;var s=(.55+p*.7);w.scale.set(s,s,.001);w.lookAt(cam.position)});
+   // 말할 때는 안쪽부터 차례로 밝아지고, 쉴 때도 흐리게 남아 있다
+   var lit=talk?Math.floor(t*3)%4:3;
+   waves.forEach(function(w,i){w.material.opacity=talk?(i<lit?1:.55):.9;w.getWorldPosition(WP);w.lookAt(cam.position.x,WP.y,cam.position.z)});
    C.updateMatrixWorld(!0);
   }
  };
