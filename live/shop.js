@@ -123,6 +123,12 @@
 // 발과 '초 꽂기' 초는 그대로 둔 채 그 자리에 이장님을 세운다. 이름표는 '이장님'.
 (function(){
  var ko=function(){return (document.documentElement.lang||"ko").indexOf("en")!==0};
+ // 채팅 욕설 필터: 글자 사이에 숫자·기호를 끼워도 잡는다 (예: 씨1발, f.u.c.k)
+ // 앞에 +가 붙은 낱말은 띄어 써도 잡는다 (예: 씨 발). 짧은 낱말은 띄어쓰기를 허용하면 '할 시 발생' 같은 문장까지 잡혀서 뺐다.
+ var BAD=["+씨발","+씨빨","+씨팔","+씨바","시발","시팔","시밸","+씨이발","+시이발","+씨부랄","+시부랄","ㅅㅂ","ㅆㅂ","ㅅ발","+병신","븅신","빙신","ㅂㅅ","ㅄ","+좆","존나","졸라","ㅈㄴ","+지랄","ㅈㄹ","+개새끼","+개새기","+개색기","+개색끼","+개쌔끼","+새끼야","+미친놈","+미친년","+미친새끼","+엠창","+느금","+니애미","+니어미","애미없","애비없","썅","+쌍놈","+쌍년","+등신","+또라이","닥쳐","+한남충","+김치녀","+섹스","+fuck","fuk","shit","bitch","asshole","pussy","cunt","motherf","nigg","faggot","retard","whore","slut"];
+ var SEP="[\\d._\\-~!@#$%^&*()+=|/\\\\,'\"`:;?<>]{0,3}",SEPS="[\\s\\d._\\-~!@#$%^&*()+=|/\\\\,'\"`:;?<>]{0,3}";
+ var BADRE=new RegExp(BAD.map(function(w){var sp=w[0]==="+";if(sp)w=w.slice(1);return Array.from(w).map(function(c){return c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join(sp?SEPS:SEP)}).join("|"),"gi");
+ window.mvFilter=function(t){return String(t||"").replace(BADRE,function(m){return "*".repeat(Math.min(5,Math.max(2,Array.from(m.replace(/[^\p{L}]/gu,"")).length)))})};
  // 2D 그림(기념사진, 친구 목록, 초대장)에 쓰는 이장님: 게임의 케이크 그림과 같은 36x36 크기
  window.mvChiefSVG=function(lit){
   var h='<ellipse cx="18" cy="33" rx="15" ry="2.4" fill="#27110d" opacity=".1"/><ellipse cx="18" cy="31.7" rx="15.6" ry="2.3" fill="#fff6f0"/>'
