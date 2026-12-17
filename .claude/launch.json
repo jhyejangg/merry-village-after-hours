@@ -1,1 +1,1 @@
-{"version":"0.0.1","configurations":[{"name":"mv","runtimeExecutable":"python3","runtimeArgs":["-m","http.server","8765","--bind","127.0.0.1"],"port":8765}]}
+{"version": "0.0.1", "configurations": [{"name": "mv", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1"], "port": 8765}, {"name": "cf", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "cloudflare", "run", "dev", "--", "--port", "8787", "--ip", "127.0.0.1"], "port": 8787}]}

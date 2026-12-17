@@ -1,0 +1,12 @@
+{
+  "name": "merry-village",
+  "private": true,
+  "scripts": {
+    "build": "python3 ../tools/build_cloudflare.py",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

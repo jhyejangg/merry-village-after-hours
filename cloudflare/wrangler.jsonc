@@ -1,0 +1,13 @@
+{
+  // 메리빌리지 Cloudflare 설정. 배포 주소: https://merry-village.<내 계정>.workers.dev
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "merry-village",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  // public/은 tools/build_cloudflare.py가 만든다 (npm run build)
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/ws/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  // 무료 요금제에서 쓰려면 SQLite 저장소 방식이어야 한다
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true }
+}

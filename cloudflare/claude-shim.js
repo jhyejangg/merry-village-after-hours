@@ -1,0 +1,113 @@
+// Claude 밖(Cloudflare)에서 게임이 쓰는 window.claude를 대신해 주는 작은 연결층.
+// 게임 코드가 쓰는 세 가지만 똑같은 모양으로 제공한다:
+//   use("room") : presence(), peers(), onPeers(), connected()  ← 같은 방 사람들의 실시간 상태
+//   use("db")   : collection().orderBy().limit().onSnapshot()/get(), doc().set()/get()/update()/delete()
+//   use("user") : id()  ← 이 브라우저에 저장해 두는 익명 아이디
+// 방 이름은 주소의 ?room=이름 (없으면 main).
+(() => {
+  const KEY = "mv-uid";
+  let uid = null;
+  try { uid = localStorage.getItem(KEY); } catch {}
+  if (!uid || !/^[a-z0-9]{8,40}$/i.test(uid)) {
+    uid = "u" + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem(KEY, uid); } catch {}
+  }
+  const peerId = "p" + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join("");
+  const roomName = (new URLSearchParams(location.search).get("room") || "main").replace(/[^a-z0-9_-]/gi, "").slice(0, 32) || "main";
+
+  // 끊기면 다시 붙는 웹소켓
+  function sock(name, onMsg, onOpen) {
+    let ws = null, tries = 0;
+    const q = [];
+    function open() {
+      ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/" + encodeURIComponent(name) + "?peer=" + peerId + "&uid=" + uid);
+      ws.onopen = () => { tries = 0; onOpen && onOpen(send); q.splice(0).forEach(m => ws.send(m)); };
+      ws.onmessage = e => { try { onMsg(JSON.parse(e.data)); } catch {} };
+      ws.onclose = () => setTimeout(open, Math.min(8000, 500 * 2 ** tries++));
+    }
+    function send(o, drop) {
+      const m = JSON.stringify(o);
+      if (ws && ws.readyState === 1) ws.send(m);
+      else if (!drop && q.length < 50) q.push(m);
+    }
+    open();
+    return { send, ready: () => !!ws && ws.readyState === 1 };
+  }
+
+  function makeRoom() {
+    let mine = {}, others = new Map(), subs = [], lastSent = 0, timer = null;
+    const snap = () => Object.freeze([
+      { peer: peerId, by: null, isMe: true, sameTab: true, kind: "viewer", guest: false, presence: mine, updatedAt: Date.now() },
+      ...others.values(),
+    ]);
+    let cur = snap();
+    const fire = () => { cur = snap(); subs.forEach(f => { try { f({ peers: cur, joined: [], left: [], updated: [] }); } catch {} }); };
+    const peer = p => ({ peer: p.peer, by: null, isMe: false, sameTab: false, kind: "viewer", guest: false, presence: p.presence || {}, updatedAt: p.at || Date.now() });
+    const s = sock("room:" + roomName, m => {
+      if (m.t === "peers") { others = new Map(m.peers.filter(p => p.peer !== peerId).map(p => [p.peer, peer(p)])); fire(); }
+      else if (m.t === "p" && m.peer !== peerId) { others.set(m.peer, peer(m)); fire(); }
+      else if (m.t === "bye") { if (others.delete(m.peer)) fire(); }
+    }, send => send({ t: "presence", p: mine }));
+    // 너무 자주 보내지 않게 0.08초에 한 번으로 묶는다 (마지막 상태는 꼭 보낸다)
+    function push() {
+      const wait = 80 - (Date.now() - lastSent);
+      if (wait > 0) { timer = timer || setTimeout(() => { timer = null; push(); }, wait); return; }
+      lastSent = Date.now();
+      s.send({ t: "presence", p: mine }, true);
+    }
+    return {
+      presence: async p => { mine = { ...mine, ...p }; for (const k in p) if (p[k] === null) delete mine[k]; push(); fire(); },
+      peers: () => cur,
+      onPeers: f => { subs.push(f); setTimeout(() => f({ peers: cur, joined: cur, left: [], updated: [] })); return () => { subs = subs.filter(x => x !== f); }; },
+      connected: () => s.ready(),
+    };
+  }
+
+  function makeDb() {
+    const subs = new Map(), pend = new Map();
+    let n = 0;
+    const doc = d => ({ id: d.id, exists: true, data: () => d.data });
+    const s = sock("db", m => {
+      if (m.t === "snap") {
+        const f = subs.get(m.sid);
+        if (f) { const docs = m.docs.map(doc); try { f.cb({ docs, size: docs.length, empty: !docs.length }); } catch {} }
+      } else if (m.t === "ack") {
+        const p = pend.get(m.rid);
+        if (p) { pend.delete(m.rid); m.ok ? p.res(m.data) : p.rej(new Error(m.err || "denied")); }
+      }
+    }, send => { for (const [sid, f] of subs) send({ t: "sub", sid, col: f.col, order: f.order, limit: f.limit }); });
+    const req = o => new Promise((res, rej) => {
+      o.rid = ++n; pend.set(o.rid, { res, rej }); s.send(o);
+      setTimeout(() => { if (pend.has(o.rid)) { pend.delete(o.rid); rej(new Error("timeout")); } }, 10000);
+    });
+    const query = (col, order, limit) => ({
+      orderBy: (f, dir) => query(col, { f, dir: dir === "desc" ? "desc" : "asc" }, limit),
+      limit: k => query(col, order, k),
+      onSnapshot: (cb, err) => {
+        const sid = "s" + (++n);
+        subs.set(sid, { cb, err, col, order, limit });
+        if (s.ready()) s.send({ t: "sub", sid, col, order, limit });
+        return () => { subs.delete(sid); s.send({ t: "unsub", sid }, true); };
+      },
+      get: () => req({ t: "query", col, order, limit }).then(rows => { const docs = rows.map(doc); return { docs, size: docs.length, empty: !docs.length }; }),
+    });
+    return {
+      collection: c => query(c, null, 50),
+      doc: path => ({
+        set: (data, opt) => req({ t: "set", path, data, merge: !!(opt && opt.merge) }),
+        update: data => req({ t: "set", path, data, merge: true }),
+        delete: () => req({ t: "del", path }),
+        get: () => req({ t: "get", path }).then(d => ({ id: path.split("/").pop(), exists: !!d, data: () => d })),
+      }),
+    };
+  }
+
+  let room = null, db = null;
+  const user = { id: async () => uid };
+  window.claude = {
+    use: async name => name === "room" ? (room = room || makeRoom())
+      : name === "db" ? (db = db || makeDb())
+      : name === "user" ? user
+      : null,
+  };
+})();
