@@ -55,4 +55,6 @@
 .mvworldbtn{pointer-events:auto;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:24px;background:#171830e6;border:1.5px solid #f8d692;color:#fff6df;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 6px 20px #0a0d2399}
 .mvworldbtn.shop{background:linear-gradient(120deg,#c0334b,#d4558a)}
 body.mv-treebtn #dock .nearby{display:none}
+/* 왁뿌 타워 '문 열기'는 거실·클럽에서 아무것도 안 하고 있을 때만: 꾸미기 창, 말하기, 창·패널, 기차, 근처 버튼이 있을 땐 숨긴다 */
+body:not(:has(#dock)) #mvt-chip,body:has(#chat:not([hidden])) #mvt-chip,body:has(dialog[open]) #mvt-chip,body:has(#mvgb:not([hidden])) #mvt-chip,body:has(#mvshop:not([hidden])) #mvt-chip,body:has(#trainbox .tr.on) #mvt-chip,body:has(#dock .nearby) #mvt-chip,body:has(#mvshopnear:not([hidden])) #mvt-chip,body:has(#mvtreebtn:not([hidden])) #mvt-chip{display:none!important}
 body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#mvgb:not([hidden])) .mvfloat,body:has(dialog[open]) .mvfloat,body:has(#chat:not([hidden])) .mvworldbtn,body:has(#mvshop:not([hidden])) .mvfloat{display:none}
