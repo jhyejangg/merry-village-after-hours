@@ -1,31 +1,45 @@
 // 프리미엄 스킨(잠금)과 1층 벽난로 오른쪽의 초 상점 NPC '촛대리'.
-// 실제 결제는 없다: 구매하기를 누르면 베타 안내만 보여 준다.
+// 실제 결제는 없다: 월 $2.99 구독하기를 누르면 오픈 예정 안내만 보여 준다.
 (function(){
  "use strict";
- var SK=[{id:"dubai",ko:"두바이 초콜릿",en:"Dubai Chocolate",p:3300},{id:"cucumber",ko:"오이",en:"Cucumber",p:1900},{id:"oyster",ko:"굴",en:"Oyster",p:2500}];
+ var SK=[{id:"dubai",ko:"두바이 초콜릿",en:"Dubai Chocolate",b:"HOT"},{id:"cucumber",ko:"오이",en:"Cucumber"},{id:"oyster",ko:"굴",en:"Oyster",b:"NEW"},
+  {ko:"두쫀쿠",en:"Dubai Chewy Cookie",d:["r","#6b8f3a","#5a3420"],b:"HOT"},{ko:"딸기 모찌",en:"Strawberry Mochi",d:["r","#fbd3dc","#e0393e"]},{ko:"붕어빵",en:"Fish Bun",d:["f","#d9953f","#8a4a1c"]},
+  {ko:"마카롱",en:"Macaron",d:["m","#b9a2ff","#fff3f7"],b:"NEW"},{ko:"호떡",en:"Hotteok",d:["r","#c98a3e","#7a4416"]},{ko:"인절미",en:"Injeolmi",d:["r","#e8c77a","#c9a24f"]},
+  {ko:"탕후루",en:"Tanghulu",d:["s","#ff4d5e","#ffd166"]},{ko:"크로플",en:"Croffle",d:["w","#e0a95a","#fff6e6"]},{ko:"군고구마",en:"Sweet Potato",d:["r","#8a3e6b","#f4c46a"]}];
+ var PRICE="$2.99";
+ var LOCK='<svg class="lock" viewBox="0 0 64 72" aria-hidden="true"><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="#e9c46a" stroke-width="4" stroke-linecap="round"/><rect x="7" y="30" width="50" height="38" rx="10" fill="#f5c443" stroke="#8a5a1a" stroke-width="3"/><rect x="11" y="34" width="42" height="8" rx="4" fill="#ffe7a0" opacity=".8"/><circle cx="32" cy="50" r="5.5" fill="#6b3d12"/><path d="M29.5 52h5l1.5 9h-8z" fill="#6b3d12"/></svg>';
  var NPC={x:2.8,z:-8.62},STAND={x:1.85,y:-6.85},SC=1.3,TREE={x:-5.83,z:-5.7};
- var kit=null,npc=null,flame=null,glow=null,sel=0,walk=!1,greeted=0,down=null,V=null;
+ var kit=null,npc=null,flame=null,glow=null,walk=!1,greeted=0,down=null,V=null;
  function ko(){return document.documentElement.lang!=="en"}
- function img(i){return "skins/"+SK[i].id+".jpg"}
  function nm(i){return ko()?SK[i].ko:SK[i].en}
- function price(i){var n=SK[i].p.toLocaleString("ko-KR");return ko()?n+"원":"₩"+n}
+ // 사진이 있는 스킨은 사진, 나머지는 간단한 그림 (흐리게 보이니 대략적인 모양만)
+ function art(i){var s=SK[i];if(s.id)return '<img src="skins/'+s.id+'.jpg" alt="">';var d=s.d,c=d[1],t=d[2],g="";
+  if(d[0]==="f")g='<ellipse cx="46" cy="52" rx="30" ry="20" fill="'+c+'"/><path d="M74 52l14-14v28z" fill="'+c+'"/><path d="M30 40q16-8 32 0" stroke="'+t+'" stroke-width="3" fill="none"/>';
+  else if(d[0]==="m")g='<ellipse cx="50" cy="38" rx="32" ry="13" fill="'+c+'"/><rect x="20" y="44" width="60" height="9" rx="4" fill="'+t+'"/><ellipse cx="50" cy="62" rx="32" ry="13" fill="'+c+'"/>';
+  else if(d[0]==="s")g='<rect x="48" y="58" width="4" height="34" fill="#c9a27a"/><circle cx="50" cy="60" r="13" fill="'+c+'"/><circle cx="50" cy="38" r="13" fill="'+t+'"/><circle cx="50" cy="17" r="11" fill="'+c+'"/>';
+  else if(d[0]==="w")g='<rect x="18" y="24" width="64" height="56" rx="14" fill="'+c+'"/><path d="M18 42h64M18 60h64M38 24v56M60 24v56" stroke="#b07a32" stroke-width="3"/><circle cx="50" cy="22" r="10" fill="'+t+'"/>';
+  else g='<circle cx="50" cy="54" r="34" fill="'+c+'"/><ellipse cx="50" cy="26" rx="18" ry="9" fill="'+t+'"/>';
+  return '<svg class="art2" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fbe9d6"/>'+g+'<ellipse cx="50" cy="58" rx="15" ry="12" fill="#fff6ec"/><circle cx="45" cy="56" r="2" fill="#3a2020"/><circle cx="55" cy="56" r="2" fill="#3a2020"/></svg>'}
+ function pic(i){return '<i class="pic">'+art(i)+LOCK+'</i>'}
  function stars(n){var a=[[8,10,14,0],[78,18,11,.6],[18,62,10,1.1],[70,70,13,.35],[46,6,9,1.4]],h="";for(var i=0;i<n;i++){var s=a[i];h+='<i class="st" style="left:'+s[0]+'%;top:'+s[1]+'%;font-size:'+s[2]+'px;animation-delay:'+s[3]+'s">✦</i>'}return h}
 
  // 케이크 꾸미기의 '스페셜' 탭 내용 (잠긴 스킨 3개)
  window.mvSpecial=function(){
-  var h=SK.map(function(s,i){return '<button type="button" class="mvsp mvglow" data-sp="'+i+'"><img src="'+img(i)+'" alt=""><span>'+nm(i)+'</span><i class="lk" aria-hidden="true">🔒</i>'+stars(3)+'</button>'}).join("");
-  return h+'<p class="mvnote">'+(ko()?'✦ <b>프리미엄 스킨</b>이에요. 1층 벽난로 옆 <b>촛대리 상점</b>에서 만나 볼 수 있어요.':'✦ <b>Premium skins</b>. Find them at <b>Candle Clerk\'s shop</b> by the fireplace on 1F.')+'</p>';
+  var h=[0,1,2].map(function(i){return '<button type="button" class="mvsp mvglow" data-sp="'+i+'">'+pic(i)+'<span>'+nm(i)+'</span>'+stars(3)+'</button>'}).join("");
+  return h+'<p class="mvnote">'+(ko()?'🔒 <b>프리미엄 구독(월 '+PRICE+')</b>으로 열 수 있어요. 1층 벽난로 옆 <b>촛대리 상점</b>에서 더 많은 스킨을 만나 봐요.':'🔒 Unlock with <b>Premium ('+PRICE+'/month)</b>. Visit <b>Candle Clerk\'s shop</b> by the 1F fireplace for more skins.')+'</p>';
  };
 
  // 상점 창
  function shopEl(){var el=document.getElementById("mvshop");if(el)return el;el=document.createElement("div");el.id="mvshop";el.hidden=!0;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el);
-  el.addEventListener("click",function(e){if(e.target===el||e.target.closest(".x")){closeShop();return}var c=e.target.closest(".sk");if(c){sel=+c.dataset.i;render();return}if(e.target.closest(".buy")){var m=el.querySelector(".msg");m.textContent=ko()?"베타 버전이라 구매 준비 중입니다.":"We're in beta, so purchases are coming soon.";m.classList.remove("on");void m.offsetWidth;m.classList.add("on")}});
+  el.addEventListener("click",function(e){if(e.target===el||e.target.closest(".x")){closeShop();return}var c=e.target.closest(".sk");if(c){say(ko()?"🔒 프리미엄 구독으로 열 수 있어요.":"🔒 Unlocks with Premium.");return}if(e.target.closest(".buy"))say(ko()?"프리미엄 구독은 곧 오픈 예정이에요. 조금만 기다려 주세요!":"Premium is opening soon. Stay tuned!")});
   return el}
+ function say(t){var m=shopEl().querySelector(".msg");if(!m)return;m.textContent=t;m.classList.remove("on");void m.offsetWidth;m.classList.add("on")}
  function render(){var el=shopEl(),K=ko();
-  el.innerHTML='<div class="card"><button type="button" class="x" aria-label="'+(K?"닫기":"Close")+'">✕</button><span class="tag">PREMIUM SKIN</span><h3>🕯️ '+(K?"촛대리 상점":"Candle Clerk's Shop")+'</h3><p class="say">'+(K?"어서 와! 반짝반짝 프리미엄 스킨으로 나만의 케이크를 꾸며 봐.":"Welcome! Dress up your cake with sparkly premium skins.")+'</p><div class="grid">'+
-   SK.map(function(s,i){return '<button type="button" class="sk mvglow'+(i===sel?" sel":"")+'" data-i="'+i+'"><img src="'+img(i)+'" alt=""><i class="pm">PREMIUM</i><i class="lk" aria-hidden="true">🔒</i><b>'+nm(i)+(K?" 스킨":"")+'</b><em>'+price(i)+'</em>'+stars(3)+'</button>'}).join("")+
-   '</div><button type="button" class="buy">'+(K?"구매하기 · ":"Buy · ")+price(sel)+'</button><p class="msg" role="status"></p></div>'}
- function openShop(i){if(typeof i==="number")sel=i;render();shopEl().hidden=!1;walk=!1;var b=shopEl().querySelector(".buy");b&&b.focus({preventScroll:!0})}
+  el.innerHTML='<div class="card"><button type="button" class="x" aria-label="'+(K?"닫기":"Close")+'">✕</button><span class="tag">PREMIUM PASS</span><h3>🕯️ '+(K?"촛대리 상점":"Candle Clerk's Shop")+'</h3><p class="say">'+(K?"어서 와! 구독 하나로 반짝반짝 프리미엄 스킨을 모두 쓸 수 있어.":"Welcome! One subscription unlocks every sparkly premium skin.")+'</p>'+
+   '<div class="plan"><ul><li>'+(K?"스페셜 스킨 "+SK.length+"종 모두":"All "+SK.length+" special skins")+'</li><li>'+(K?"매달 새 스킨 추가":"New skins every month")+'</li><li>'+(K?"언제든 해지 가능":"Cancel anytime")+'</li></ul><div class="pr"><small>'+(K?"메리 프리미엄":"Merry Premium")+'</small><b>'+PRICE+'</b><small>'+(K?"/ 월":"/ month")+'</small></div></div><div class="grid">'+
+   SK.map(function(s,i){return '<button type="button" class="sk mvglow" data-i="'+i+'">'+pic(i)+(s.b?'<i class="pm'+(s.b==="NEW"?" new":"")+'">'+s.b+'</i>':'')+'<b>'+nm(i)+'</b>'+(i<3?stars(2):"")+'</button>'}).join("")+
+   '</div><button type="button" class="buy">'+(K?"구독하기 · 월 ":"Subscribe · ")+PRICE+(K?"":"/mo")+'</button><p class="msg" role="status"></p></div>'}
+ function openShop(){render();shopEl().hidden=!1;walk=!1;var b=shopEl().querySelector(".buy");b&&b.focus({preventScroll:!0})}
  function closeShop(){var el=document.getElementById("mvshop");el&&(el.hidden=!0)}
  window.mvShop=openShop;
  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-sp]");if(b){e.stopPropagation();openShop(+b.dataset.sp)}},!0);

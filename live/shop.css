@@ -10,11 +10,14 @@
 #tabs:has(>:nth-child(5)){grid-template-columns:repeat(5,1fr)}
 #tabs>[data-do="tab4"]{font-size:13px;letter-spacing:-.02em;white-space:nowrap;background:linear-gradient(120deg,#ffe7a0,#ffb6c9 60%,#d9c2ff);color:#6a2337;font-weight:800}
 #tabs>[data-do="tab4"].chosen{box-shadow:inset 0 0 0 2px #c0334b}
-#choices:has(.mvsp){grid-auto-rows:auto;align-items:start}
+#choices:has(.mvsp){grid-auto-rows:auto;align-items:start;grid-template-rows:none}
 #choices .mvsp{height:auto;overflow:hidden;position:relative;padding:0;border-radius:7px;background:#fff4e6;box-shadow:inset 0 0 0 2px #f2c46a;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;cursor:pointer}
-#choices .mvsp img{display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:saturate(.75) brightness(.97)}
 #choices .mvsp span{font-size:11.5px;line-height:1.2;padding:3px 2px 4px;font-weight:700}
-#choices .mvsp .lk,#mvshop .lk{position:absolute;z-index:4;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#3b2129d9;color:#fff;display:grid;place-items:center;font-size:11px;font-style:normal}
+/* 잠긴 스킨 그림: 살짝 흐리게 + 자물쇠 그림 */
+.pic{position:relative;display:block;width:100%;height:0;padding-top:100%;overflow:hidden;background:#f4e3cf;font-style:normal;flex:none}
+.pic>img,.pic>svg.art2{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;filter:blur(2px) saturate(.85) brightness(1.03);transform:scale(1.08)}
+.pic:after{content:"";position:absolute;inset:0;background:#fff6ea55}
+.pic .lock{position:absolute;z-index:3;left:50%;top:50%;width:42%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px #5a2a1a66)}
 #choices .mvnote{grid-column:1/-1;font-size:12.5px;line-height:1.45;color:#7a3a3a;background:#fff6e6;border:1px dashed #e2b37a;border-radius:8px;padding:7px 9px;text-align:left}
 #choices .mvnote b{color:#c0334b}
 
@@ -26,26 +29,30 @@
 #mvshop .tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.12em;color:#7a4a00;background:linear-gradient(90deg,#ffe08f,#ffb6c9);border-radius:10px;padding:3px 10px}
 #mvshop h3{margin:6px 0 2px;font-size:22px}
 #mvshop .say{margin:0 auto;max-width:400px;font-size:13.5px;color:#6b4a45}
-#mvshop .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 12px}
-#mvshop .sk{position:relative;font:inherit;color:inherit;cursor:pointer;border:2px solid #e7cdb1;border-radius:14px;background:#fffaf1;padding:0 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px}
-#mvshop .sk.sel{border-color:#c0334b;box-shadow:0 0 0 3px #f7b7c3}
-#mvshop .sk img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px 12px 0 0}
-#mvshop .sk b{font-size:13.5px;margin-top:4px}
-#mvshop .sk em{font-style:normal;font-size:12.5px;font-weight:800;color:#b0452f}
-#mvshop .pm{position:absolute;z-index:4;left:6px;top:6px;font-size:9.5px;font-weight:900;letter-spacing:.06em;color:#5a2400;background:linear-gradient(90deg,#ffd45e,#ff9fbd);border-radius:8px;padding:2px 6px;font-style:normal}
+#mvshop .plan{display:flex;align-items:center;gap:12px;margin:12px 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,#3a1d40,#6b2a55);color:#fff3dc;text-align:left}
+#mvshop .plan .pr{margin-left:auto;text-align:right;white-space:nowrap}
+#mvshop .plan .pr b{display:block;font-size:22px;color:#ffd98a;line-height:1.1}
+#mvshop .plan .pr small{font-size:11.5px;color:#f1d9e6}
+#mvshop .plan ul{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55}
+#mvshop .plan li:before{content:"✦ ";color:#ffd98a}
+#mvshop .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px;max-height:min(300px,40dvh);overflow-y:auto;padding:2px}
+#mvshop .sk{position:relative;font:inherit;color:inherit;cursor:pointer;border:2px solid #e7cdb1;border-radius:12px;background:#fffaf1;padding:0 0 6px;display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow:hidden}
+#mvshop .sk b{font-size:12px;margin-top:3px;padding:0 2px;line-height:1.25}
+#mvshop .pm{position:absolute;z-index:4;left:5px;top:5px;font-size:9px;font-weight:900;letter-spacing:.05em;color:#5a2400;background:linear-gradient(90deg,#ffd45e,#ff9fbd);border-radius:8px;padding:2px 6px;font-style:normal}
+#mvshop .pm.new{background:linear-gradient(90deg,#8fe3c2,#7fb2ff);color:#123}
 #mvshop .buy{width:100%;min-height:50px;border:0;border-radius:12px;background:#c0334b;color:#fff4d6;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:inset 0 -4px #702138}
 #mvshop .msg{min-height:20px;margin:9px 0 0;font-size:13.5px;font-weight:700;color:#8f293b}
 #mvshop .msg.on{animation:mvpop .3s ease}
 @keyframes mvpop{0%{transform:scale(.9);opacity:0}}
-@media (max-width:420px){#mvshop .grid{gap:6px}#mvshop .sk b{font-size:12px}#mvshop h3{font-size:19px}}
+@media (max-width:420px){#mvshop .grid{grid-template-columns:repeat(3,1fr);gap:6px}#mvshop h3{font-size:19px}#mvshop .plan{gap:8px}#mvshop .plan ul{font-size:11.5px}}
 
 /* 3D 공간 위에 뜨는 것들: 촛대리 이름표·말풍선, 트리 옆 버튼, 촛대리 버튼 */
 .mvfloat{position:fixed;left:0;top:0;z-index:8;pointer-events:none;will-change:transform}
-.mvfloat[hidden]{display:none}
+.mvfloat[hidden]{display:none!important}
 #mvnpctag{padding:3px 10px;border-radius:12px;background:#171830cc;border:1px solid #ffd98a;color:#ffe7a8;font-size:12.5px;font-weight:700;white-space:nowrap}
 #mvnpcsay{max-width:220px;padding:7px 11px;border-radius:14px;background:#fffaf0;color:#4a2a2e;font-size:13px;font-weight:600;box-shadow:0 4px 14px #0004;text-align:center}
 #mvnpcsay:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fffaf0}
 .mvworldbtn{pointer-events:auto;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:24px;background:#171830e6;border:1.5px solid #f8d692;color:#fff6df;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 6px 20px #0a0d2399}
 .mvworldbtn.shop{background:linear-gradient(120deg,#c0334b,#d4558a)}
 body.mv-treebtn #dock .nearby{display:none}
-body:has(dialog[open]) .mvfloat,body:has(#chat:not([hidden])) .mvworldbtn,body:has(#mvshop:not([hidden])) .mvfloat{display:none}
+body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#mvgb:not([hidden])) .mvfloat,body:has(dialog[open]) .mvfloat,body:has(#chat:not([hidden])) .mvworldbtn,body:has(#mvshop:not([hidden])) .mvfloat{display:none}

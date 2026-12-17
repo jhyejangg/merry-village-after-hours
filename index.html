@@ -7002,11 +7002,14 @@ body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius
 #tabs:has(>:nth-child(5)){grid-template-columns:repeat(5,1fr)}
 #tabs>[data-do="tab4"]{font-size:13px;letter-spacing:-.02em;white-space:nowrap;background:linear-gradient(120deg,#ffe7a0,#ffb6c9 60%,#d9c2ff);color:#6a2337;font-weight:800}
 #tabs>[data-do="tab4"].chosen{box-shadow:inset 0 0 0 2px #c0334b}
-#choices:has(.mvsp){grid-auto-rows:auto;align-items:start}
+#choices:has(.mvsp){grid-auto-rows:auto;align-items:start;grid-template-rows:none}
 #choices .mvsp{height:auto;overflow:hidden;position:relative;padding:0;border-radius:7px;background:#fff4e6;box-shadow:inset 0 0 0 2px #f2c46a;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;cursor:pointer}
-#choices .mvsp img{display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:saturate(.75) brightness(.97)}
 #choices .mvsp span{font-size:11.5px;line-height:1.2;padding:3px 2px 4px;font-weight:700}
-#choices .mvsp .lk,#mvshop .lk{position:absolute;z-index:4;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#3b2129d9;color:#fff;display:grid;place-items:center;font-size:11px;font-style:normal}
+/* 잠긴 스킨 그림: 살짝 흐리게 + 자물쇠 그림 */
+.pic{position:relative;display:block;width:100%;height:0;padding-top:100%;overflow:hidden;background:#f4e3cf;font-style:normal;flex:none}
+.pic>img,.pic>svg.art2{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;filter:blur(2px) saturate(.85) brightness(1.03);transform:scale(1.08)}
+.pic:after{content:"";position:absolute;inset:0;background:#fff6ea55}
+.pic .lock{position:absolute;z-index:3;left:50%;top:50%;width:42%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px #5a2a1a66)}
 #choices .mvnote{grid-column:1/-1;font-size:12.5px;line-height:1.45;color:#7a3a3a;background:#fff6e6;border:1px dashed #e2b37a;border-radius:8px;padding:7px 9px;text-align:left}
 #choices .mvnote b{color:#c0334b}
 
@@ -7018,59 +7021,77 @@ body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius
 #mvshop .tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.12em;color:#7a4a00;background:linear-gradient(90deg,#ffe08f,#ffb6c9);border-radius:10px;padding:3px 10px}
 #mvshop h3{margin:6px 0 2px;font-size:22px}
 #mvshop .say{margin:0 auto;max-width:400px;font-size:13.5px;color:#6b4a45}
-#mvshop .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 12px}
-#mvshop .sk{position:relative;font:inherit;color:inherit;cursor:pointer;border:2px solid #e7cdb1;border-radius:14px;background:#fffaf1;padding:0 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px}
-#mvshop .sk.sel{border-color:#c0334b;box-shadow:0 0 0 3px #f7b7c3}
-#mvshop .sk img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px 12px 0 0}
-#mvshop .sk b{font-size:13.5px;margin-top:4px}
-#mvshop .sk em{font-style:normal;font-size:12.5px;font-weight:800;color:#b0452f}
-#mvshop .pm{position:absolute;z-index:4;left:6px;top:6px;font-size:9.5px;font-weight:900;letter-spacing:.06em;color:#5a2400;background:linear-gradient(90deg,#ffd45e,#ff9fbd);border-radius:8px;padding:2px 6px;font-style:normal}
+#mvshop .plan{display:flex;align-items:center;gap:12px;margin:12px 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,#3a1d40,#6b2a55);color:#fff3dc;text-align:left}
+#mvshop .plan .pr{margin-left:auto;text-align:right;white-space:nowrap}
+#mvshop .plan .pr b{display:block;font-size:22px;color:#ffd98a;line-height:1.1}
+#mvshop .plan .pr small{font-size:11.5px;color:#f1d9e6}
+#mvshop .plan ul{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55}
+#mvshop .plan li:before{content:"✦ ";color:#ffd98a}
+#mvshop .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px;max-height:min(300px,40dvh);overflow-y:auto;padding:2px}
+#mvshop .sk{position:relative;font:inherit;color:inherit;cursor:pointer;border:2px solid #e7cdb1;border-radius:12px;background:#fffaf1;padding:0 0 6px;display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow:hidden}
+#mvshop .sk b{font-size:12px;margin-top:3px;padding:0 2px;line-height:1.25}
+#mvshop .pm{position:absolute;z-index:4;left:5px;top:5px;font-size:9px;font-weight:900;letter-spacing:.05em;color:#5a2400;background:linear-gradient(90deg,#ffd45e,#ff9fbd);border-radius:8px;padding:2px 6px;font-style:normal}
+#mvshop .pm.new{background:linear-gradient(90deg,#8fe3c2,#7fb2ff);color:#123}
 #mvshop .buy{width:100%;min-height:50px;border:0;border-radius:12px;background:#c0334b;color:#fff4d6;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:inset 0 -4px #702138}
 #mvshop .msg{min-height:20px;margin:9px 0 0;font-size:13.5px;font-weight:700;color:#8f293b}
 #mvshop .msg.on{animation:mvpop .3s ease}
 @keyframes mvpop{0%{transform:scale(.9);opacity:0}}
-@media (max-width:420px){#mvshop .grid{gap:6px}#mvshop .sk b{font-size:12px}#mvshop h3{font-size:19px}}
+@media (max-width:420px){#mvshop .grid{grid-template-columns:repeat(3,1fr);gap:6px}#mvshop h3{font-size:19px}#mvshop .plan{gap:8px}#mvshop .plan ul{font-size:11.5px}}
 
 /* 3D 공간 위에 뜨는 것들: 촛대리 이름표·말풍선, 트리 옆 버튼, 촛대리 버튼 */
 .mvfloat{position:fixed;left:0;top:0;z-index:8;pointer-events:none;will-change:transform}
-.mvfloat[hidden]{display:none}
+.mvfloat[hidden]{display:none!important}
 #mvnpctag{padding:3px 10px;border-radius:12px;background:#171830cc;border:1px solid #ffd98a;color:#ffe7a8;font-size:12.5px;font-weight:700;white-space:nowrap}
 #mvnpcsay{max-width:220px;padding:7px 11px;border-radius:14px;background:#fffaf0;color:#4a2a2e;font-size:13px;font-weight:600;box-shadow:0 4px 14px #0004;text-align:center}
 #mvnpcsay:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fffaf0}
 .mvworldbtn{pointer-events:auto;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:24px;background:#171830e6;border:1.5px solid #f8d692;color:#fff6df;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 6px 20px #0a0d2399}
 .mvworldbtn.shop{background:linear-gradient(120deg,#c0334b,#d4558a)}
 body.mv-treebtn #dock .nearby{display:none}
-body:has(dialog[open]) .mvfloat,body:has(#chat:not([hidden])) .mvworldbtn,body:has(#mvshop:not([hidden])) .mvfloat{display:none}
+body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#mvgb:not([hidden])) .mvfloat,body:has(dialog[open]) .mvfloat,body:has(#chat:not([hidden])) .mvworldbtn,body:has(#mvshop:not([hidden])) .mvfloat{display:none}
 </style>
 <script>
 // 프리미엄 스킨(잠금)과 1층 벽난로 오른쪽의 초 상점 NPC '촛대리'.
-// 실제 결제는 없다: 구매하기를 누르면 베타 안내만 보여 준다.
+// 실제 결제는 없다: 월 $2.99 구독하기를 누르면 오픈 예정 안내만 보여 준다.
 (function(){
  "use strict";
- var SK=[{id:"dubai",ko:"두바이 초콜릿",en:"Dubai Chocolate",p:3300},{id:"cucumber",ko:"오이",en:"Cucumber",p:1900},{id:"oyster",ko:"굴",en:"Oyster",p:2500}];
+ var SK=[{id:"dubai",ko:"두바이 초콜릿",en:"Dubai Chocolate",b:"HOT"},{id:"cucumber",ko:"오이",en:"Cucumber"},{id:"oyster",ko:"굴",en:"Oyster",b:"NEW"},
+  {ko:"두쫀쿠",en:"Dubai Chewy Cookie",d:["r","#6b8f3a","#5a3420"],b:"HOT"},{ko:"딸기 모찌",en:"Strawberry Mochi",d:["r","#fbd3dc","#e0393e"]},{ko:"붕어빵",en:"Fish Bun",d:["f","#d9953f","#8a4a1c"]},
+  {ko:"마카롱",en:"Macaron",d:["m","#b9a2ff","#fff3f7"],b:"NEW"},{ko:"호떡",en:"Hotteok",d:["r","#c98a3e","#7a4416"]},{ko:"인절미",en:"Injeolmi",d:["r","#e8c77a","#c9a24f"]},
+  {ko:"탕후루",en:"Tanghulu",d:["s","#ff4d5e","#ffd166"]},{ko:"크로플",en:"Croffle",d:["w","#e0a95a","#fff6e6"]},{ko:"군고구마",en:"Sweet Potato",d:["r","#8a3e6b","#f4c46a"]}];
+ var PRICE="$2.99";
+ var LOCK='<svg class="lock" viewBox="0 0 64 72" aria-hidden="true"><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><path d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="#e9c46a" stroke-width="4" stroke-linecap="round"/><rect x="7" y="30" width="50" height="38" rx="10" fill="#f5c443" stroke="#8a5a1a" stroke-width="3"/><rect x="11" y="34" width="42" height="8" rx="4" fill="#ffe7a0" opacity=".8"/><circle cx="32" cy="50" r="5.5" fill="#6b3d12"/><path d="M29.5 52h5l1.5 9h-8z" fill="#6b3d12"/></svg>';
  var NPC={x:2.8,z:-8.62},STAND={x:1.85,y:-6.85},SC=1.3,TREE={x:-5.83,z:-5.7};
- var kit=null,npc=null,flame=null,glow=null,sel=0,walk=!1,greeted=0,down=null,V=null;
+ var kit=null,npc=null,flame=null,glow=null,walk=!1,greeted=0,down=null,V=null;
  function ko(){return document.documentElement.lang!=="en"}
- function img(i){return "skins/"+SK[i].id+".jpg"}
  function nm(i){return ko()?SK[i].ko:SK[i].en}
- function price(i){var n=SK[i].p.toLocaleString("ko-KR");return ko()?n+"원":"₩"+n}
+ // 사진이 있는 스킨은 사진, 나머지는 간단한 그림 (흐리게 보이니 대략적인 모양만)
+ function art(i){var s=SK[i];if(s.id)return '<img src="skins/'+s.id+'.jpg" alt="">';var d=s.d,c=d[1],t=d[2],g="";
+  if(d[0]==="f")g='<ellipse cx="46" cy="52" rx="30" ry="20" fill="'+c+'"/><path d="M74 52l14-14v28z" fill="'+c+'"/><path d="M30 40q16-8 32 0" stroke="'+t+'" stroke-width="3" fill="none"/>';
+  else if(d[0]==="m")g='<ellipse cx="50" cy="38" rx="32" ry="13" fill="'+c+'"/><rect x="20" y="44" width="60" height="9" rx="4" fill="'+t+'"/><ellipse cx="50" cy="62" rx="32" ry="13" fill="'+c+'"/>';
+  else if(d[0]==="s")g='<rect x="48" y="58" width="4" height="34" fill="#c9a27a"/><circle cx="50" cy="60" r="13" fill="'+c+'"/><circle cx="50" cy="38" r="13" fill="'+t+'"/><circle cx="50" cy="17" r="11" fill="'+c+'"/>';
+  else if(d[0]==="w")g='<rect x="18" y="24" width="64" height="56" rx="14" fill="'+c+'"/><path d="M18 42h64M18 60h64M38 24v56M60 24v56" stroke="#b07a32" stroke-width="3"/><circle cx="50" cy="22" r="10" fill="'+t+'"/>';
+  else g='<circle cx="50" cy="54" r="34" fill="'+c+'"/><ellipse cx="50" cy="26" rx="18" ry="9" fill="'+t+'"/>';
+  return '<svg class="art2" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fbe9d6"/>'+g+'<ellipse cx="50" cy="58" rx="15" ry="12" fill="#fff6ec"/><circle cx="45" cy="56" r="2" fill="#3a2020"/><circle cx="55" cy="56" r="2" fill="#3a2020"/></svg>'}
+ function pic(i){return '<i class="pic">'+art(i)+LOCK+'</i>'}
  function stars(n){var a=[[8,10,14,0],[78,18,11,.6],[18,62,10,1.1],[70,70,13,.35],[46,6,9,1.4]],h="";for(var i=0;i<n;i++){var s=a[i];h+='<i class="st" style="left:'+s[0]+'%;top:'+s[1]+'%;font-size:'+s[2]+'px;animation-delay:'+s[3]+'s">✦</i>'}return h}
 
  // 케이크 꾸미기의 '스페셜' 탭 내용 (잠긴 스킨 3개)
  window.mvSpecial=function(){
-  var h=SK.map(function(s,i){return '<button type="button" class="mvsp mvglow" data-sp="'+i+'"><img src="'+img(i)+'" alt=""><span>'+nm(i)+'</span><i class="lk" aria-hidden="true">🔒</i>'+stars(3)+'</button>'}).join("");
-  return h+'<p class="mvnote">'+(ko()?'✦ <b>프리미엄 스킨</b>이에요. 1층 벽난로 옆 <b>촛대리 상점</b>에서 만나 볼 수 있어요.':'✦ <b>Premium skins</b>. Find them at <b>Candle Clerk\'s shop</b> by the fireplace on 1F.')+'</p>';
+  var h=[0,1,2].map(function(i){return '<button type="button" class="mvsp mvglow" data-sp="'+i+'">'+pic(i)+'<span>'+nm(i)+'</span>'+stars(3)+'</button>'}).join("");
+  return h+'<p class="mvnote">'+(ko()?'🔒 <b>프리미엄 구독(월 '+PRICE+')</b>으로 열 수 있어요. 1층 벽난로 옆 <b>촛대리 상점</b>에서 더 많은 스킨을 만나 봐요.':'🔒 Unlock with <b>Premium ('+PRICE+'/month)</b>. Visit <b>Candle Clerk\'s shop</b> by the 1F fireplace for more skins.')+'</p>';
  };
 
  // 상점 창
  function shopEl(){var el=document.getElementById("mvshop");if(el)return el;el=document.createElement("div");el.id="mvshop";el.hidden=!0;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el);
-  el.addEventListener("click",function(e){if(e.target===el||e.target.closest(".x")){closeShop();return}var c=e.target.closest(".sk");if(c){sel=+c.dataset.i;render();return}if(e.target.closest(".buy")){var m=el.querySelector(".msg");m.textContent=ko()?"베타 버전이라 구매 준비 중입니다.":"We're in beta, so purchases are coming soon.";m.classList.remove("on");void m.offsetWidth;m.classList.add("on")}});
+  el.addEventListener("click",function(e){if(e.target===el||e.target.closest(".x")){closeShop();return}var c=e.target.closest(".sk");if(c){say(ko()?"🔒 프리미엄 구독으로 열 수 있어요.":"🔒 Unlocks with Premium.");return}if(e.target.closest(".buy"))say(ko()?"프리미엄 구독은 곧 오픈 예정이에요. 조금만 기다려 주세요!":"Premium is opening soon. Stay tuned!")});
   return el}
+ function say(t){var m=shopEl().querySelector(".msg");if(!m)return;m.textContent=t;m.classList.remove("on");void m.offsetWidth;m.classList.add("on")}
  function render(){var el=shopEl(),K=ko();
-  el.innerHTML='<div class="card"><button type="button" class="x" aria-label="'+(K?"닫기":"Close")+'">✕</button><span class="tag">PREMIUM SKIN</span><h3>🕯️ '+(K?"촛대리 상점":"Candle Clerk's Shop")+'</h3><p class="say">'+(K?"어서 와! 반짝반짝 프리미엄 스킨으로 나만의 케이크를 꾸며 봐.":"Welcome! Dress up your cake with sparkly premium skins.")+'</p><div class="grid">'+
-   SK.map(function(s,i){return '<button type="button" class="sk mvglow'+(i===sel?" sel":"")+'" data-i="'+i+'"><img src="'+img(i)+'" alt=""><i class="pm">PREMIUM</i><i class="lk" aria-hidden="true">🔒</i><b>'+nm(i)+(K?" 스킨":"")+'</b><em>'+price(i)+'</em>'+stars(3)+'</button>'}).join("")+
-   '</div><button type="button" class="buy">'+(K?"구매하기 · ":"Buy · ")+price(sel)+'</button><p class="msg" role="status"></p></div>'}
- function openShop(i){if(typeof i==="number")sel=i;render();shopEl().hidden=!1;walk=!1;var b=shopEl().querySelector(".buy");b&&b.focus({preventScroll:!0})}
+  el.innerHTML='<div class="card"><button type="button" class="x" aria-label="'+(K?"닫기":"Close")+'">✕</button><span class="tag">PREMIUM PASS</span><h3>🕯️ '+(K?"촛대리 상점":"Candle Clerk's Shop")+'</h3><p class="say">'+(K?"어서 와! 구독 하나로 반짝반짝 프리미엄 스킨을 모두 쓸 수 있어.":"Welcome! One subscription unlocks every sparkly premium skin.")+'</p>'+
+   '<div class="plan"><ul><li>'+(K?"스페셜 스킨 "+SK.length+"종 모두":"All "+SK.length+" special skins")+'</li><li>'+(K?"매달 새 스킨 추가":"New skins every month")+'</li><li>'+(K?"언제든 해지 가능":"Cancel anytime")+'</li></ul><div class="pr"><small>'+(K?"메리 프리미엄":"Merry Premium")+'</small><b>'+PRICE+'</b><small>'+(K?"/ 월":"/ month")+'</small></div></div><div class="grid">'+
+   SK.map(function(s,i){return '<button type="button" class="sk mvglow" data-i="'+i+'">'+pic(i)+(s.b?'<i class="pm'+(s.b==="NEW"?" new":"")+'">'+s.b+'</i>':'')+'<b>'+nm(i)+'</b>'+(i<3?stars(2):"")+'</button>'}).join("")+
+   '</div><button type="button" class="buy">'+(K?"구독하기 · 월 ":"Subscribe · ")+PRICE+(K?"":"/mo")+'</button><p class="msg" role="status"></p></div>'}
+ function openShop(){render();shopEl().hidden=!1;walk=!1;var b=shopEl().querySelector(".buy");b&&b.focus({preventScroll:!0})}
  function closeShop(){var el=document.getElementById("mvshop");el&&(el.hidden=!0)}
  window.mvShop=openShop;
  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-sp]");if(b){e.stopPropagation();openShop(+b.dataset.sp)}},!0);
