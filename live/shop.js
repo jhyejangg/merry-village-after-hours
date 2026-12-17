@@ -99,6 +99,7 @@
   flame.scale.set(1+Math.sin(t*13)*.07,1+Math.sin(t*9.3)*.12,1+Math.cos(t*11)*.07);glow.lookAt(cam.position);npc.updateMatrixWorld(!0);
   var on=K&&K.floor===1&&!window.mvTowerOn&&document.getElementById("dock");
   menu();
+  var ch=document.getElementById("mvt-chip"),cs=ch&&ch.querySelector("span");if(cs&&!cs.dataset.mv){cs.dataset.mv=1;var tx=cs.textContent.replace(/^\s*\S+\s*/,"");cs.innerHTML='<i class="d" aria-hidden="true">🚪</i>'+tx}
   // 이름표와 말풍선
   var tag=el("mvnpctag");tag.textContent=ko()?"촛대리":"Candle Clerk";put(tag,on?scr(NPC.x,2.3*SC,NPC.z):null,.5,1);
   var d=on?dist(K):99,say=el("mvnpcsay");
