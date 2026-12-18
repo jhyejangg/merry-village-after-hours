@@ -21,7 +21,7 @@ window.mvDJ=function(club,ko,genre,bpm){
  var app=document.getElementById("app");if(!app)return;
  var el=document.getElementById("djbar");
  if(!el){el=document.createElement("div");el.id="djbar";el.setAttribute("role","status");app.appendChild(el)}
- var msg=club?(ko?"지금 <b>"+genre+" · "+bpm+" BPM</b> · DJ 부스에서 음악을 바꿀 수 있어요":"Now playing <b>"+genre+" · "+bpm+" BPM</b> · change it at the DJ booth"):(ko?"<b>2층 DJ 부스</b>에서 음악을 바꿀 수 있어요":"Change the music at the <b>2F DJ booth</b>");
+ var gb=bpm?genre+" · "+bpm+" BPM":genre;var msg=club?(ko?"지금 <b>"+gb+"</b> · DJ 부스에서 음악을 바꿀 수 있어요":"Now playing <b>"+gb+"</b> · change it at the DJ booth"):(ko?"<b>2층 DJ 부스</b>에서 음악을 바꿀 수 있어요":"Change the music at the <b>2F DJ booth</b>");
  var go=club?'<button type="button" class="go" data-do="genre">'+(ko?"장르 바꾸기":"Change genre")+"</button>":'<button type="button" class="go" data-do="tour-deck">'+(ko?"DJ 부스로 가기":"Go to DJ booth")+"</button>";
  el.innerHTML='<span class="ic" aria-hidden="true">🎧</span><span class="msg">'+msg+"</span>"+go+'<button type="button" class="x" data-do="djbarX" aria-label="'+(ko?"닫기":"Close")+'">✕</button>';
  window.mvDJPos();requestAnimationFrame(window.mvDJPos);

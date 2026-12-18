@@ -37,7 +37,7 @@ function mpSlot(p){let s=MP.slots.get(p);if(s)return s;let h=0;for(let c of p)h=
 function mpNum(v,a,b){return typeof v=="number"&&isFinite(v)?Math.min(b,Math.max(a,v)):0}
 function mpPush(p){MP.room&&MP.room.presence(p).catch(()=>{})}
 function mpPeople(){if(!MP.room)return[];let out=[];for(let p of MP.room.peers()){if(p.sameTab||p.kind!=="viewer")continue;let r=p.presence||{},q=r.p;if(!r.on||!Array.isArray(q)||q.length<6)continue;let x=mpNum(q[0],-9.4,9.4),y=mpNum(q[1],-24.4,9.4),look=[4,4,8,4].map((n,i)=>{let v=Array.isArray(r.look)?r.look[i]:0;return Number.isInteger(v)&&v>=0&&v<n?v:0});out.push({slot:mpSlot(p.peer),peer:p.peer,x,y,yaw:mpNum(q[2],-99,99),floor:House.floor(x,y),dance:q[4]>0&&q[4]<7?q[4]|0:0,seat:!!q[5],look,lit:!!r.lit})}return out}
-function mpDJ(){let b=MP.dj;if(MP.room)for(let p of MP.room.peers()){if(p.sameTab)continue;let d=p.presence&&p.presence.dj;d&&["house","techno"].includes(d.g)&&typeof d.s=="number"&&(!b||d.s>b.s)&&(b={g:d.g,s:d.s,peer:p.peer})}return b}
+function mpDJ(){let b=MP.dj;if(MP.room)for(let p of MP.room.peers()){if(p.sameTab)continue;let d=p.presence&&p.presence.dj;d&&["house","techno","cercle"].includes(d.g)&&typeof d.s=="number"&&(!b||d.s>b.s)&&(b={g:d.g,s:d.s,peer:p.peer})}return b}
 function mpWrap(s){if(!s||s.error)return s;let d=mpDJ();d&&(s.genre=d.g,s.since=d.s,s.now=Date.now());s.people=[...s.people,...mpPeople()];return s}
 function mpEv(k,to){MP.evN++;mpPush({ev:{n:MP.evN,k,to}})}
 function mpAct(o,slot){let t=mpPeople().find(p=>p.slot===slot),now=Date.now();if(!t||!K.floor||t.floor!==K.floor||House.dist(K,t)>2.88)return{error:"moved"};if(now-MP.lastAct<400)return{error:"slow"};MP.lastAct=now;mpEv(o,t.peer);ul({kind:o,from:K.slot,to:slot});if(o==="slice"){MP.sent.add(t.peer);MP.got.has(t.peer)&&(MP.got.delete(t.peer),MP.sent.delete(t.peer),ul({kind:"photo",from:K.slot,to:slot}))}return null}
@@ -59,7 +59,7 @@ if(dj&&cur.dj!==s.dj){let d=mpDJ();d&&d.peer===p.peer&&ul({kind:"dj",from:slot,t
 
 app = sub(app, 'var K;', 'var K;' + MP)
 app = sub(app, 'async function ml(i){return oA.change(rA,i,Date.now())}',
-  'async function ml(i){let o=i.op;if(o==="dj"&&K&&K.floor===2&&["house","techno"].includes(i.genre)){MP.dj={g:i.genre,s:Date.now()};mpPush({dj:{g:i.genre,s:MP.dj.s}});setTimeout(()=>ul({kind:"dj",from:K.slot,to:K.slot}),0);i={...i,op:"poll"}}else if(o==="spark")mpEv("spark",null);else if(["candle","heart","slice"].includes(o)&&i.target>=100){let r=mpAct(o,i.target);if(r)return r;i={...i,op:"poll"}}return mpWrap(oA.change(rA,i,Date.now()))}')
+  'async function ml(i){let o=i.op;if(o==="dj"&&K&&K.floor===2&&["house","techno","cercle"].includes(i.genre)){MP.dj={g:i.genre,s:Date.now()};mpPush({dj:{g:i.genre,s:MP.dj.s}});setTimeout(()=>ul({kind:"dj",from:K.slot,to:K.slot}),0);i={...i,op:"poll"}}else if(o==="spark")mpEv("spark",null);else if(["candle","heart","slice"].includes(o)&&i.target>=100){let r=mpAct(o,i.target);if(r)return r;i={...i,op:"poll"}}return mpWrap(oA.change(rA,i,Date.now()))}')
 app = sub(app, 'if(hf=i,!ps||ui!=="room"||document.hidden)return;', 'if(hf=i,mpTick(),!ps||ui!=="room"||document.hidden)return;')
 app = sub(app, '\'<div id="topbar"></div><div id="dj"></div><div id="tip"></div><div id="dock"></div>\'',
   '\'<div id="topbar"></div><div id="dj"></div><div id="tip"></div><div id="dock"></div>\'+mpChatHTML()')
@@ -94,7 +94,23 @@ app = sub(app, '나가기 전에 저장해 둬.</p>', '나가기 전에 저장�
 
 # DJ 안내 바 (이재춘): 방 화면을 그릴 때마다 window.mvDJ(2층인지, 한국어인지, 장르, BPM)를 부른다.
 # 실제 코드는 tools/djbar.html. 한국어판은 1, 영어판은 0을 넘긴다(아래 EN 부분에서 바꾼다).
-app = sub(app, '"groove"):"";', '"groove"):"";window.mvDJ&&window.mvDJ(e,1,Un.toUpperCase(),ho());')
+app = sub(app, '"groove"):"";', '"groove"):"";window.mvDJ&&window.mvDJ(e,1,gL(),0);')
+
+# 2층 세 번째 음악: Peggy Gou Cercle 하이라이트(mp3). 하우스 → 테크노 → 페기 구 → 하우스 순서로 바뀐다.
+# 합성 음악 대신 audio/cercle.mp3를 틀고, 장르를 바꾼 시각(ih)부터 흐른 시간만큼 건너뛰어 모두 같은 구간을 듣게 한다.
+CERCLE = ('var mvAu,mvAuOn=0;function mvCercle(on,t){mvAuOn=on;if(!on){mvAu&&mvAu.pause();return}'
+ 'if(!mvAu){mvAu=new Audio("audio/cercle.mp3");mvAu.loop=!0;mvAu.preload="auto";mvAu.volume=.85}'
+ 'let t0=performance.now(),go=()=>{if(!mvAuOn)return;let d=mvAu.duration;d&&isFinite(d)&&(mvAu.currentTime=Math.max(0,t+(performance.now()-t0)/1e3)%d);mvAu.play().catch(()=>{})};'
+ 'mvAu.play().catch(()=>{});mvAu.readyState>=1?go():mvAu.addEventListener("loadedmetadata",go,{once:!0})}'
+ 'var gL=()=>Un==="cercle"?"PEGGY GOU \\xB7 CERCLE":Un.toUpperCase()+" \\xB7 "+ho()+" BPM";')
+app = sub(app, 'ho=()=>Un==="house"?122:136', 'ho=()=>Un==="house"?122:Un==="cercle"?124:136')
+app = sub(app, 'genre:Un==="house"?"techno":"house"', 'genre:{house:"techno",techno:"cercle"}[Un]||"house"')
+app = sub(app, 'of=i,clearInterval(Xc),us)', 'of=i,clearInterval(Xc),mvCercle(0),us)')
+app = sub(app, 'Xc=setInterval(s,288);return}', 'Xc=setInterval(s,288);return}if(Un==="cercle"){mvCercle(1,(Date.now()+gf-ih)/1e3);return}')
+app = sub(app, 'Un.toUpperCase()+" \\xB7 "+ho()+" BPM', 'gL()+"', 2)
+app = sub(app, '"<em>♫</em> "+Un.toUpperCase()+"　"+ho()+" BPM \\xB7 변경"', '"<em>♫</em> "+gL()+" \\xB7 변경"')
+app = sub(app, '(Un==="house"?"테크노 136":"하우스 122")+" BPM 틀기"', '(Un==="house"?"테크노 136 BPM":Un==="techno"?"페기 구 Cercle":"하우스 122 BPM")+" 틀기"')
+app = sub(app, 'var rr=!1,Un="house"', CERCLE + 'var rr=!1,Un="house"')
 
 # 윙크: 감은 오른쪽 눈을 > 에서 < 로 (메뉴 그림과 3D 케이크 둘 다)
 app = sub(app, '"l2.4 -.8 -2.1 -.97"', '"m2.84 0l-2.4 -.8 2.1 -.97"')
@@ -160,7 +176,7 @@ T = {
  '05　말풍선으로 수다':'05　Chat with bubbles','말하기 버튼이나 Enter를 누르고 한 줄을 보내면 내 케이크 머리 위에 5초 동안 떠.':'Press Talk or Enter and send a line. It floats above your cake for 5 seconds.',
  '이장님은 늘 집에 있고, 친구가 오면 다 같이 놀 수 있어.':'When you\'re alone or with friends, the Village Chief is always home to play.',
  '"알겠어"':'"Got it"','누구랑 놀까?':'Who do you want to hang out with?','어디로 갈까?':'Where to?','모두 들르면 명예 집주인!':'Visit them all to become an honorary host!','"명예 집주인"':'"Honorary host"',
- '장르를 바꾸면 조명도 달라져.':'Change the genre and the lights change too.','"테크노 136"':'"Techno 136"','"하우스 122"':'"House 122"','" BPM 틀기"':'" BPM · play"','댄스 플로어로 가기':'Go to the dance floor',
+ '장르를 바꾸면 조명도 달라져.':'Change the genre and the lights change too.','"테크노 136 BPM"':'"Techno 136 BPM"','"하우스 122 BPM"':'"House 122 BPM"','"페기 구 Cercle"':'"Peggy Gou Cercle"','" 틀기"':'" · play"','댄스 플로어로 가기':'Go to the dance floor',
  '바닥을 눌러 걷고, 화면을 밀어 둘러봐.':'Tap the floor to walk, drag to look around.','"혼자"':'"Just you"','+"명"':'+" here"','"연결 중"':'"Connecting"',
  '집 구경 ':'House tour ','"시점 복귀"':'"Reset view"',' 변경"':' change"','음악 장르 바꾸기':'Change music genre',
  '"친구 선택"':'"Choose friend"','"자동 응답"':'"Auto reply"','"초 꽂기"':'"Candle"','"하트"':'"Heart"','"한 조각"':'"Slice"','"말하기"':'"Talk"',

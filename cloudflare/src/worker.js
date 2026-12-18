@@ -1,4 +1,5 @@
 // 메리빌리지 Cloudflare 서버
+// - /audio/*      : 음악 파일 (곡 중간부터 듣도록 Range 요청 지원)
 // - 그 밖의 주소: public/ 폴더의 게임 파일을 그대로 보낸다
 // - /ws/room:<이름> : 같은 방에 있는 사람들의 위치·상태(presence)를 실시간으로 주고받는다
 // - /ws/db         : 방명록처럼 모두가 함께 보는 저장소 (하나뿐인 저장소)
@@ -15,9 +16,32 @@ export default {
       if (!NAME_OK.test(name)) return new Response("bad room", { status: 400 });
       return env.ROOMS.get(env.ROOMS.idFromName(name.toLowerCase())).fetch(req);
     }
+    if (url.pathname.startsWith("/audio/")) return audio(req, env);
     return env.ASSETS.fetch(req);
   },
 };
+
+// 음악 파일은 Range 요청(파일의 일부만 달라는 요청)에 206으로 답한다.
+// 그래야 곡 중간으로 건너뛸 수 있고, 아이폰 사파리도 소리를 재생한다.
+async function audio(req, env) {
+  const res = await env.ASSETS.fetch(req.url);
+  if (!res.ok || (req.method !== "GET" && req.method !== "HEAD")) return res;
+  const head = new Headers(res.headers);
+  head.set("Accept-Ranges", "bytes");
+  head.set("Cache-Control", "public, max-age=86400");
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || "");
+  if (!m) return new Response(req.method === "HEAD" ? null : res.body, { status: 200, headers: head });
+  const buf = await res.arrayBuffer(), size = buf.byteLength;
+  let a = m[1] === "" ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+  let b = m[1] !== "" && m[2] !== "" ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (a >= size || a > b) {
+    head.set("Content-Range", "bytes */" + size);
+    return new Response(null, { status: 416, headers: head });
+  }
+  head.set("Content-Range", "bytes " + a + "-" + b + "/" + size);
+  head.set("Content-Length", String(b - a + 1));
+  return new Response(req.method === "HEAD" ? null : buf.slice(a, b + 1), { status: 206, headers: head });
+}
 
 const MAX_PLAYERS = 15;          // 한 방에 함께 있을 수 있는 사람 수 (넘치면 다음 방으로 안내)
 const MAX_SOCKETS = 200;         // 저장소에 동시에 붙을 수 있는 창 수
