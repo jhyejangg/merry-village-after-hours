@@ -6720,6 +6720,7 @@ body.touch:has(#chat:not([hidden])) #dock{visibility:hidden}
 #joy{position:fixed;z-index:25;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 168px);display:none;flex-direction:column;align-items:center;gap:10px;user-select:none;-webkit-user-select:none}
 body:has(#dock) #joy{display:flex}
 body:has(#chat:not([hidden])) #joy,body:has(dialog[open]) #joy{display:none}
+body.touch #joy{left:auto;right:max(14px,env(safe-area-inset-right))}
 body:not(.touch) #joy{bottom:100px}
 body:not(.touch) #joy .pad{display:none}
 #joy .pad{position:relative;width:104px;height:104px;border-radius:50%;background:#171830a6;border:1.5px solid #fce7c48c;box-shadow:0 6px 20px #0a0d2366;touch-action:none}
