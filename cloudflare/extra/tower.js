@@ -549,7 +549,7 @@ function fanfare(){[72,76,79,84,88].forEach(function(m,i){tone(m,"triangle",.45,
 /* ---------- UI ---------- */
 function css(){
   if($("mvt-css"))return;var s=document.createElement("style");s.id="mvt-css";s.textContent=
-  "body.mvtower #app,body.mvtower #head,body.mvtower #tags,body.mvtower #djbar,body.mvtower #notice,body.mvtower #mvt-chip,body.mvtower #mvt-hop{display:none!important}"+
+  "body.mvtower #app,body.mvtower #head,body.mvtower #tags,body.mvtower #djbar,body.mvtower #notice,body.mvtower #mvt-chip,body.mvtower #mvt-hop,body.mvtower #joy{display:none!important}"+
   "#mvt-hop{position:fixed;z-index:6;left:16px;bottom:18px;width:66px;height:66px;border-radius:50%;border:0;background:var(--cherry,#c0334b);color:#fff6df;font:inherit;font-size:15px;font-weight:800;line-height:1.05;cursor:pointer;box-shadow:inset 0 0 0 3px #edaf89,inset 0 -5px #702138,0 5px 0 #371931;touch-action:manipulation;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center}"+
   "#mvt-hop[hidden]{display:none}#mvt-hop small{font-size:10px;font-weight:600;opacity:.8}#mvt-hop:active{transform:translateY(3px)}"+
   "#mvt{position:fixed;inset:0;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff6df}"+
@@ -565,7 +565,7 @@ function css(){
   "@keyframes mvtpulse{50%{scale:1.18}}"+
   "#mvt-toast{position:absolute;left:50%;top:22%;transform:translate(-50%,8px);padding:10px 20px;border-radius:24px;background:#111a38dd;border:1px solid #ffd98a;font-size:18px;font-weight:800;opacity:0;transition:.3s;pointer-events:none}#mvt-toast.show{opacity:1;transform:translate(-50%,0)}"+
   "#mvt-joy{position:absolute;left:0;top:0;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66;display:none;pointer-events:none}#mvt-joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff6dfdd}"+
-  "#mvt-jump{position:absolute;right:max(22px,4vw);bottom:max(26px,env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%!important;background:var(--cherry,#c0334b)!important;box-shadow:inset 0 0 0 3px #edaf89,inset 0 -6px #702138,0 6px 0 #371931;font-size:17px;font-weight:800}"+
+  "#mvt-jump{position:absolute;left:max(22px,4vw);bottom:max(26px,env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%!important;background:var(--cherry,#c0334b)!important;box-shadow:inset 0 0 0 3px #edaf89,inset 0 -6px #702138,0 6px 0 #371931;font-size:17px;font-weight:800}"+
   "#mvt-jump:active{transform:translateY(3px)}"+
   "#mvt-hint{position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#111a38cc;font-size:13px;opacity:0;transition:.4s;pointer-events:none;white-space:nowrap}#mvt-hint.show{opacity:1}"+
   "body.touch #mvt-hint{bottom:calc(max(26px,env(safe-area-inset-bottom)) + 104px)}"+
@@ -597,7 +597,7 @@ function ui(){
     '<div id="mvt-rank"><b>'+tx("실시간 순위","Live ranking")+'</b><ol></ol></div><div id="mvt-crown"><span>\ud83e\udd8c '+tx("루돌프보다 빠른 케이크","Faster than Rudolph")+'</span></div>'+
     '<div id="mvt-count"></div><div id="mvt-toast"></div><div id="mvt-joy"><i></i></div>'+
     '<button type="button" id="mvt-jump">'+tx("점프","Jump")+'</button>'+
-    '<div id="mvt-hint">'+(document.body.classList.contains("touch")?tx("왼쪽 아래를 끌어 이동 · 오른쪽을 밀어 시점 · 점프 버튼","Drag bottom-left to move · swipe right side to look · Jump"):tx("WASD·방향키 이동 · Space 점프 · 드래그로 시점 · Esc 나가기","WASD/arrows move · Space jump · drag to look · Esc to leave"))+'</div>'+
+    '<div id="mvt-hint">'+(document.body.classList.contains("touch")?tx("오른쪽 아래를 끌어 이동 · 왼쪽을 밀어 시점 · 점프 버튼","Drag bottom-right to move · swipe left side to look · Jump"):tx("WASD·방향키 이동 · Space 점프 · 드래그로 시점 · Esc 나가기","WASD/arrows move · Space jump · drag to look · Esc to leave"))+'</div>'+
     '<div id="mvt-card" hidden><div style="font-size:42px">🏆</div><h3>'+tx("왁뿌 타워 정복!","Wax Tower cleared!")+'</h3><p id="mvt-res"></p>'+
     '<div class="row2"><button type="button" class="again" data-act="again">'+tx("다시 도전","Try again")+'</button><button type="button" class="home" data-act="exit">'+tx("거실로","Back home")+'</button></div></div>';
   document.body.appendChild(d);
@@ -611,7 +611,7 @@ function ui(){
     if(!on||e.target.closest("button")||e.target.closest("#mvt-card"))return;audio();
     try{d.setPointerCapture(e.pointerId)}catch(_){}
     var touch=e.pointerType!=="mouse";
-    if(touch&&joy.id==null&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.3){joy.id=e.pointerId;joy.cx=e.clientX;joy.cy=e.clientY;joy.x=joy.y=0;var j=$("mvt-joy");j.style.display="block";j.style.left=e.clientX+"px";j.style.top=e.clientY+"px";j.firstChild.style.transform="";return}
+    if(touch&&joy.id==null&&e.clientX>innerWidth*.55&&e.clientY>innerHeight*.3){joy.id=e.pointerId;joy.cx=e.clientX;joy.cy=e.clientY;joy.x=joy.y=0;var j=$("mvt-joy");j.style.display="block";j.style.left=e.clientX+"px";j.style.top=e.clientY+"px";j.firstChild.style.transform="";return}
     drag[e.pointerId]={x:e.clientX,y:e.clientY};
   });
   d.addEventListener("pointermove",function(e){
