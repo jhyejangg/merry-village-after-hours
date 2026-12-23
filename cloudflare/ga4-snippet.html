@@ -1,0 +1,74 @@
+<!-- 메리빌리지 GA4 시작: tools/build_cloudflare.py가 게임과 초대장의 </head> 앞에 한 번씩 넣는다 (Claude 아티팩트 버전에는 넣지 않는다) -->
+<script>
+(function(){
+  'use strict';
+  var ID='G-6EZX3901X3';
+  // 인터넷 주소(https)로 열었을 때만 기록한다. 내 PC에서 파일로 열거나 localhost로 시험한 것은 통계에 섞이지 않는다.
+  if(location.protocol!=='https:'||/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
+  if(window.__mvGa4)return;window.__mvGa4=true;
+
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
+  var config={allow_google_signals:false,allow_ad_personalization_signals:false};
+  // 주소 끝에 ga_debug=1 을 붙이면 GA4 DebugView에서 바로 확인할 수 있다.
+  if(/[?&]ga_debug=1(&|$)/.test(location.search))config.debug_mode=true;
+  gtag('js',new Date());
+  gtag('config',ID,config); // 첫 화면 page_view와 주소의 utm_* 값은 GA4가 자동으로 기록
+  var s=document.createElement('script');s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);
+
+  function track(name,params){try{gtag('event',name,params||{})}catch(e){}}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    // 초대장 페이지(/invite): 봉투 열기, 게임으로 입장, 초대 문구·링크 복사
+    if(document.getElementById('env')&&document.getElementById('openBtn')){
+      var opened=false;
+      document.addEventListener('click',function(e){
+        var el=e.target.closest&&e.target.closest('#env,#openBtn,#enter,#copyMsg,#copyLink');if(!el)return;
+        if(el.id==='enter')track('invite_enter_click');
+        else if(el.id==='copyMsg'||el.id==='copyLink')track('invite_link_copy');
+        else if(!opened){opened=true;track('invite_envelope_open')}
+      },true);
+      return;
+    }
+    var entered=false,clubSeen=false;
+
+    // 버튼
+    document.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('button[data-do]');if(!b||b.disabled)return;
+      var a=b.dataset.do;
+      if(a==='open')track('invitation_open');
+      else if(a==='make')track('cake_decorate_start');
+      else if(/^dz-\d+$/.test(a))track('dance_click',{dance:a.slice(3)});
+      else if(a==='genre')track('music_change');
+      else if(a==='download')track('card_download');
+      else if(a==='invite')track('invite_open');
+      else if(a==='inviteCard')track('invite_card_create');
+      else if(a==='copy')setTimeout(function(){
+        var m=document.getElementById('copyMsg');
+        if(m&&/^(복사했어|Copied)/.test(m.textContent))track('invite_link_copy');
+      },500);
+      else if(a.indexOf('tour-')===0)track('house_tour_select',{spot:a.slice(5)});
+    },true);
+
+    // 화면이 실제로 바뀌었을 때(버튼만 누르고 실패한 것은 세지 않는다)
+    new MutationObserver(function(){
+      var d=document.body.dataset;
+      if(d.view==='room'&&!entered){entered=true;track('party_enter')}
+      if(d.view==='welcome'&&entered){entered=false;clubSeen=false;track('party_leave')}
+      if(d.view==='room'&&d.club==='1'&&!clubSeen){clubSeen=true;track('club_visit')}
+    }).observe(document.body,{attributes:true,attributeFilter:['data-view','data-club']});
+
+    // 친구에게 실제로 전달됐을 때 뜨는 안내 문구
+    var notice=document.getElementById('notice');
+    if(notice)new MutationObserver(function(){
+      var t=notice.textContent;
+      if(/^(초를 꽂아 줬어|You gave a candle)/.test(t))track('candle_send');
+      else if(/^(하트를 보냈어|You sent a heart)/.test(t))track('heart_send');
+      else if(/^(한 조각 줬어|You gave a slice)/.test(t))track('slice_send');
+      else if(/^(둘만의 기념사진이 생겼어|You got a photo together)/.test(t))track('photo_complete');
+    }).observe(notice,{childList:true});
+  });
+})();
+</script>
+<!-- 메리빌리지 GA4 끝 -->
