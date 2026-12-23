@@ -57,7 +57,7 @@
   for(var li=0;li<7;li++)k.be(e,k.Je([0xffd166,0xe2455a,0x7fe3a8][li%3]),-GBW.w/2+li*GBW.w/6,GBW.y+GBW.h/2+.16,.06,.045);
   drawBoard();
   place(clock());
-  try{window.mvShopKit&&window.mvShopKit(k)}catch(e){console.warn(e)}
+  try{window.mvNpcKit&&window.mvNpcKit(k)}catch(e){console.warn(e)}
   // 게임이 케이크를 다 그린 뒤, 화면에 그리기 직전에 탄 사람을 기차 위로 옮긴다
   var before=b.onBeforeRender;
   b.onBeforeRender=function(r,sc,cam){try{frame(cam)}catch(e){}return before.apply(this,arguments)};

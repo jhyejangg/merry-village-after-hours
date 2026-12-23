@@ -29,8 +29,7 @@ tools/djbar.html                   2층 클럽 상단의 DJ 안내 바 (이재�
 tools/dance.html                   2층 클럽의 큰 춤추기 버튼과 춤 6가지(통통·빙글빙글·살랑살랑·헤드뱅잉·바운스·로봇춤). 동작은 mvDancePose에서 고친다
 tools/mobile.html                  휴대폰 조작: 화면 확대 막기, 아래에서 올라오는 메시지 창, 이동 조이스틱과 🗺️ 가고 싶은 곳 버튼
 tools/train.html                   1층 트리 기차와 방명록(정해진 문구만). 빌드할 때 live/train.js·live/train.css도 만들어 아티팩트에 따로 올린다
-tools/shop.html                    케이크 꾸미기 '스페셜' 탭(잠긴 프리미엄 스킨)과 1층 벽난로 옆 초 상점 NPC '촛대리'. 구매는 베타 안내만 뜬다
-skins/                             프리미엄 스킨 그림 (두바이 초콜릿·오이·굴)
+tools/npc.html                     이장님 NPC, 채팅 욕설 필터, 트리 옆 버튼과 왁뿌 타워 버튼 모양
 .github/workflows/build.yml       main에 합쳐질 때 index.html을 자동으로 빌드하는 GitHub Actions
 ```
 

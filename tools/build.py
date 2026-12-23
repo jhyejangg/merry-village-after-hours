@@ -79,13 +79,13 @@ app = sub(app, '김생크림에게 초를 꽂거나', '김생크림이나 친구
 app = sub(app, 'gs=()=>Qn()?[At]:_t.people.filter(i=>i.slot!==K.slot)', 'gs=()=>Qn()?[At]:[At,..._t.people.filter(i=>i.slot!==K.slot)]')
 app = sub(app, 'Qn()&&vf(),uo&&Vn()', 'vf(),Qn()||Object.assign(At,{x:-1.91,y:-2.68,floor:1,dance:!1}),uo&&Vn()')
 app = sub(app, 'r!==Ui||!ps||!Qn()||o!==At', 'r!==Ui||!ps||o!==At')
-# 이장님 움직임: 혼자일 때 2층 클럽에만 따라오고, 그 밖에는 1층 거실을 혼자 돌아다닌다 (window.mvChiefWalk, tools/shop.html)
+# 이장님 움직임: 혼자일 때 2층 클럽에만 따라오고, 그 밖에는 1층 거실을 혼자 돌아다닌다 (window.mvChiefWalk, tools/npc.html)
 app = sub(app, 'if(Qn()){if(K.floor&&At.floor!==K.floor&&!uo&&!At.path.length&&!K.path.length){let r=K.floor===2?{x:-1.94,y:-16.58}:{x:-1.91,y:-2.68};As(At),At.path=oo.journey(At,r)}At.path.length&&(cf(At,5.78,e),At.path.length||(At.dance=At.floor===2,At.yaw=.45))}',
   '{window.mvChiefWalk&&window.mvChiefWalk(At,K,uo,Qn(),oo,As),At.path.length&&(cf(At,At.slow?1.3:4.6,e),At.path.length||(At.dance=At.floor===2,At.slow||(At.yaw=.45)))}')
 app = sub(app, 'function jc(i){As(At);', 'function jc(i){As(At),At.slow=0;')
 # 한 방 인원: 원래 기본 코드의 4명 → 15명 (친구는 따로 더해지므로 실제로는 내 화면 목록에만 쓰인다)
 app = sub(app, '지금은 방이 꽉 찼어. 최대 4명이야.', '지금은 방이 꽉 찼어. 최대 15명이야.')
-# 2D 그림(기념사진, 친구 목록, 초대장)의 이장님: window.mvChiefSVG (tools/shop.html)
+# 2D 그림(기념사진, 친구 목록, 초대장)의 이장님: window.mvChiefSVG (tools/npc.html)
 app = sub(app, 'ai=[t,n].map(a=>({look:[...a.look],lit:a.lit,floor:a.floor}))', 'ai=[t,n].map(a=>({look:[...a.look],lit:a.lit,floor:a.floor,chief:a.slot===0}))')
 app = sub(app, 'let u=co(l.look,l.lit)', 'let u=(l.chief&&window.mvChiefSVG?window.mvChiefSVG(l.lit):co(l.look,l.lit))')
 app = sub(app, 'co(i.look,i.lit)+ir(i)', '(i.slot===0&&window.mvChiefSVG?window.mvChiefSVG(i.lit):co(i.look,i.lit))+ir(i)')
@@ -126,9 +126,6 @@ app = sub(app, 'M.bun.rotation.x=Jt?.16*s(I*n):', 'M.bun.rotation.x=Jt?dz.rx:')
 app = sub(app, 'function Ef(){if(K.floor!==2){ds("dance");return}Vn(),K.seat=!1,K.dance=!K.dance,',
   'window.mvDanceSet=d=>{K&&Ef(d)};function Ef(d){if(d===void 0)d=K.dance?0:window.mvDancePend||1;else if(d===K.dance)d=0;if(K.floor!==2){window.mvDancePend=d||1;ds("dance");return}Vn(),K.seat=!1,K.dance=d,')
 app = sub(app, '+bt("dance",K.dance?"춤 멈추기":"춤추기","groove"):"";', ':"";window.mvDance&&window.mvDance(e,1,K.dance);window.mvTrain&&window.mvTrain(e,1);')
-# 케이크 꾸미기 다섯 번째 탭 '스페셜': 잠긴 프리미엄 스킨 (tools/shop.html의 mvSpecial)
-app = sub(app, 'Mt("tabs").innerHTML=["시트","크림","토핑","표정"].map(', 'Mt("tabs").innerHTML=["시트","크림","토핑","표정","✦ 스페셜"].map(')
-app = sub(app, 'Mt("choices").innerHTML=mf[$s].map(', 'Mt("choices").innerHTML=$s>3?(window.mvSpecial?window.mvSpecial():""):mf[$s].map(')
 # 1층 트리 기차와 방명록 (tools/train.html): 3D 장면을 다 만든 뒤 장면·카메라·그리기 도구를 넘겨준다
 app = sub(app, 'let Cl=0;function Qf(){Cl=performance.now()+2500}return{twinkle:Qf,', 'let Cl=0;function Qf(){Cl=performance.now()+2500}window.mvTrainKit&&window.mvTrainKit({b,D,En,pe,P,ie,be,Le,oe,Je,Re,gl:()=>gl,K:()=>K,sh,Vn,wt,Mn,gs:()=>gs()});return{twinkle:Qf,')
 
@@ -146,7 +143,7 @@ T = {
  '12.24　초대장':'12.24　Invitation','케이크 사 오지 마.<br>네가 케이크야.':'Don\'t bring a cake.<br>You\'re the cake.',
  '1층에 코코아 끓여 놨고<br>2층엔 디제이 부스까지 차렸어.':'Cocoa is brewing on 1F,<br>and there\'s a DJ booth on 2F.','집주인 김생크림 드림':'From your host, Fresh Cream Kim',
  '내 케이크 꾸미기':'Decorate my cake','오늘의 나는?':'Who am I today?','무작위 꾸미기':'Random cake','내 케이크 사진 저장':'Save my cake photo','파티로 돌아가기':'Back to the party','파티 입장하기':'Enter the party',
- '["시트","크림","토핑","표정","✦ 스페셜"]':'["Base","Cream","Topping","Face","✦ Special"]','게임 링크 복사':'Copy game link','"게임 링크"':'"Game link"',
+ '["시트","크림","토핑","표정"]':'["Base","Cream","Topping","Face"]','게임 링크 복사':'Copy game link','"게임 링크"':'"Game link"',
  'Claude의 공유 버튼으로 이 페이지 링크를 보내 줘.':'Send this page\'s link with Claude\'s Share button.','친구에게도 초대장 보내기':'Invite your friends too','같은 링크로 들어온 친구들과':'Friends who open the same link','한 집에서 함께 놀 수 있어.':'can play together in one house.',
  '초대장 이미지 저장':'Save invitation image','복사했어! 친구한테 보내 줘.':'Copied! Send it to a friend.','길게 눌러서 직접 복사해 줘.':'Press and hold to copy it.',
  '우리, 한 조각씩 나눠 가진 사이':'We shared a slice each','우리 여기서 만날래?':'Shall we meet here?','"오늘의 나, "':'"Today I\'m a "','+" 케이크"':'+" cake"',
@@ -246,12 +243,12 @@ _tj = TRAIN.split('<script>',1)[1].split('</script>',1)[0]
 os.makedirs(os.path.join(ROOT, 'live'), exist_ok=True)
 open(os.path.join(ROOT, 'live', 'train.css'), 'w', encoding='utf8').write(_tc.strip() + '\n')
 open(os.path.join(ROOT, 'live', 'train.js'), 'w', encoding='utf8').write(_tj.strip() + '\n')
-# 프리미엄 스킨과 촛대리 상점 (tools/shop.html): 그림은 live/skins/에 있다
-SHOP = open(os.path.join(ROOT, 'tools', 'shop.html'), encoding='utf8').read()
-open(os.path.join(ROOT, 'live', 'shop.css'), 'w', encoding='utf8').write(SHOP.split('<style>',1)[1].split('</style>',1)[0].strip() + '\n')
-open(os.path.join(ROOT, 'live', 'shop.js'), 'w', encoding='utf8').write(SHOP.split('<script>',1)[1].split('</script>',1)[0].strip() + '\n')
-out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + MOBILE + TRAIN + SHOP + PICK + '</body></html>'
-# 기본 NPC 이름: 김생크림 → 이장님 (모습은 tools/shop.html의 mvChief)
+# 이장님, 채팅 욕설 필터, 트리 옆 버튼 (tools/npc.html). 결과 파일 이름은 예전 그대로 shop.*을 쓴다
+NPC = open(os.path.join(ROOT, 'tools', 'npc.html'), encoding='utf8').read()
+open(os.path.join(ROOT, 'live', 'shop.css'), 'w', encoding='utf8').write(NPC.split('<style>',1)[1].split('</style>',1)[0].strip() + '\n')
+open(os.path.join(ROOT, 'live', 'shop.js'), 'w', encoding='utf8').write(NPC.split('<script>',1)[1].split('</script>',1)[0].strip() + '\n')
+out = head_body + '<script>' + newjs + '</script>' + DJBAR + DANCE + MOBILE + TRAIN + NPC + PICK + '</body></html>'
+# 기본 NPC 이름: 김생크림 → 이장님 (모습은 tools/npc.html의 mvChief)
 for _a, _b in [('Give Fresh Cream Kim', 'Give the Village Chief'), ('host, Fresh Cream Kim', 'host, the Village Chief'),
                ('alone, Fresh Cream Kim', 'alone, the Village Chief'), ('Fresh Cream Kim', 'Village Chief'), ('김생크림', '이장님'), ("if(people.size>=4)return {error:'full'};", "if(people.size>=15)return {error:'full'};")]:
     out = out.replace(_a, _b)

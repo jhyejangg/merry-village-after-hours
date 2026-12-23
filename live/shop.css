@@ -1,62 +1,10 @@
-/* 반짝이는 효과: 빛이 훑고 지나가고 별이 깜빡인다 */
-.mvglow{position:relative;overflow:hidden}
-.mvglow:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 32%,#ffffffb0 46%,#fff0 60%);transform:translateX(-130%);animation:mvshine 2.8s ease-in-out infinite;pointer-events:none;z-index:2}
-@keyframes mvshine{55%,100%{transform:translateX(130%)}}
-.mvglow .st{position:absolute;z-index:3;font-style:normal;line-height:1;color:#ffd24a;text-shadow:0 0 5px #fff,0 0 10px #ffc23a;animation:mvtw 1.9s ease-in-out infinite;pointer-events:none}
-@keyframes mvtw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(25deg)}}
-@media (prefers-reduced-motion:reduce){.mvglow:before,.mvglow .st{animation:none}.mvglow .st{opacity:.9}}
-
-/* 케이크 꾸미기: 다섯 번째 탭 '스페셜' */
-#tabs:has(>:nth-child(5)){grid-template-columns:repeat(5,1fr)}
-#tabs>[data-do="tab4"]{font-size:13px;letter-spacing:-.02em;white-space:nowrap;background:linear-gradient(120deg,#ffe7a0,#ffb6c9 60%,#d9c2ff);color:#6a2337;font-weight:800}
-#tabs>[data-do="tab4"].chosen{box-shadow:inset 0 0 0 2px #c0334b}
-#choices:has(.mvsp){grid-auto-rows:auto;align-items:start;grid-template-rows:none}
-#choices .mvsp{height:auto;overflow:hidden;position:relative;padding:0;border-radius:7px;background:#fff4e6;box-shadow:inset 0 0 0 2px #f2c46a;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;cursor:pointer}
-#choices .mvsp span{font-size:11.5px;line-height:1.2;padding:3px 2px 4px;font-weight:700}
-/* 잠긴 스킨 그림: 살짝 흐리게 + 자물쇠 그림 */
-.pic{position:relative;display:block;width:100%;height:0;padding-top:100%;overflow:hidden;background:#f4e3cf;font-style:normal;flex:none}
-.pic>img,.pic>svg.art2{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;filter:blur(2px) saturate(.85) brightness(1.03);transform:scale(1.08)}
-.pic:after{content:"";position:absolute;inset:0;background:#fff6ea55}
-.pic .lock{position:absolute;z-index:3;left:50%;top:50%;width:42%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px #5a2a1a66)}
-#choices .mvnote{grid-column:1/-1;font-size:12.5px;line-height:1.45;color:#7a3a3a;background:#fff6e6;border:1px dashed #e2b37a;border-radius:8px;padding:7px 9px;text-align:left}
-#choices .mvnote b{color:#c0334b}
-
-/* 촛대리 상점 창 */
-#mvshop{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:#0b0d2a99;font-family:inherit}
-#mvshop[hidden]{display:none}
-#mvshop .card{position:relative;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff4dc;color:#4a2a2e;border:2px solid #50293a;border-radius:16px;box-shadow:inset 0 0 0 4px #ffe8c8,0 18px 60px #0d102f99;padding:18px 16px 16px;text-align:center}
-#mvshop .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:#4a2a2e;color:#fff4dc;font-size:15px;cursor:pointer}
-#mvshop .tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.12em;color:#7a4a00;background:linear-gradient(90deg,#ffe08f,#ffb6c9);border-radius:10px;padding:3px 10px}
-#mvshop h3{margin:6px 0 2px;font-size:22px}
-#mvshop .say{margin:0 auto;max-width:400px;font-size:13.5px;color:#6b4a45}
-#mvshop .plan{display:flex;align-items:center;gap:12px;margin:12px 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,#3a1d40,#6b2a55);color:#fff3dc;text-align:left}
-#mvshop .plan .pr{margin-left:auto;text-align:right;white-space:nowrap}
-#mvshop .plan .pr b{display:block;font-size:22px;color:#ffd98a;line-height:1.1}
-#mvshop .plan .pr small{font-size:11.5px;color:#f1d9e6}
-#mvshop .plan ul{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55}
-#mvshop .plan li:before{content:"✦ ";color:#ffd98a}
-#mvshop .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px;max-height:min(300px,40dvh);overflow-y:auto;padding:2px}
-#mvshop .sk{position:relative;font:inherit;color:inherit;cursor:pointer;border:2px solid #e7cdb1;border-radius:12px;background:#fffaf1;padding:0 0 6px;display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow:hidden}
-#mvshop .sk b{font-size:12px;margin-top:3px;padding:0 2px;line-height:1.25}
-#mvshop .pm{position:absolute;z-index:4;left:5px;top:5px;font-size:9px;font-weight:900;letter-spacing:.05em;color:#5a2400;background:linear-gradient(90deg,#ffd45e,#ff9fbd);border-radius:8px;padding:2px 6px;font-style:normal}
-#mvshop .pm.new{background:linear-gradient(90deg,#8fe3c2,#7fb2ff);color:#123}
-#mvshop .buy{width:100%;min-height:50px;border:0;border-radius:12px;background:#c0334b;color:#fff4d6;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:inset 0 -4px #702138}
-#mvshop .msg{min-height:20px;margin:9px 0 0;font-size:13.5px;font-weight:700;color:#8f293b}
-#mvshop .msg.on{animation:mvpop .3s ease}
-@keyframes mvpop{0%{transform:scale(.9);opacity:0}}
-@media (max-width:420px){#mvshop .grid{grid-template-columns:repeat(3,1fr);gap:6px}#mvshop h3{font-size:19px}#mvshop .plan{gap:8px}#mvshop .plan ul{font-size:11.5px}}
-
-/* 3D 공간 위에 뜨는 것들: 촛대리 이름표·말풍선, 트리 옆 버튼, 촛대리 버튼 */
+/* 3D 공간 위에 뜨는 트리 옆 버튼 */
 .mvfloat{position:fixed;left:0;top:0;z-index:8;pointer-events:none;will-change:transform}
 .mvfloat[hidden]{display:none!important}
-#mvnpctag{padding:3px 10px;border-radius:12px;background:#171830cc;border:1px solid #ffd98a;color:#ffe7a8;font-size:12.5px;font-weight:700;white-space:nowrap}
-#mvnpcsay{max-width:220px;padding:7px 11px;border-radius:14px;background:#fffaf0;color:#4a2a2e;font-size:13px;font-weight:600;box-shadow:0 4px 14px #0004;text-align:center}
-#mvnpcsay:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fffaf0}
 .mvworldbtn{pointer-events:auto;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:24px;background:#171830e6;border:1.5px solid #f8d692;color:#fff6df;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 6px 20px #0a0d2399}
-.mvworldbtn.shop{background:linear-gradient(120deg,#c0334b,#d4558a)}
 body.mv-treebtn #dock .nearby{display:none}
 /* 왁뿌 타워 '문 열기'는 거실·클럽에서 아무것도 안 하고 있을 때만: 꾸미기 창, 말하기, 창·패널, 기차, 근처 버튼이 있을 땐 숨긴다 */
-body:not(:has(#dock)) #mvt-chip,body:has(#chat:not([hidden])) #mvt-chip,body:has(dialog[open]) #mvt-chip,body:has(#mvgb:not([hidden])) #mvt-chip,body:has(#mvshop:not([hidden])) #mvt-chip,body:has(#trainbox .tr.on) #mvt-chip,body:has(#dock .nearby) #mvt-chip,body:has(#mvshopnear:not([hidden])) #mvt-chip,body:has(#mvtreebtn:not([hidden])) #mvt-chip,body:has(#dancebox .dzrow) #mvt-chip,body:has(#dancebox .dzbig.on) #mvt-chip{display:none!important}
+body:not(:has(#dock)) #mvt-chip,body:has(#chat:not([hidden])) #mvt-chip,body:has(dialog[open]) #mvt-chip,body:has(#mvgb:not([hidden])) #mvt-chip,body:has(#trainbox .tr.on) #mvt-chip,body:has(#dock .nearby) #mvt-chip,body:has(#mvtreebtn:not([hidden])) #mvt-chip,body:has(#dancebox .dzrow) #mvt-chip,body:has(#dancebox .dzbig.on) #mvt-chip{display:none!important}
 /* 왁뿌 타워 버튼: 오른쪽 위 분홍 동그라미 (문 이모지 + '왁뿌 타워'), 동그라미 전체가 눌린다 */
 #mvt-chip{left:auto!important;bottom:auto!important;right:var(--edge,3vw)!important;top:calc(var(--top,20px) + 54px)!important;transform:none!important;width:74px;height:74px;padding:0!important;gap:0!important;border-radius:50%!important;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 35% 30%,#ffb3cb,#ff6f9c 60%,#e2457c)!important;border:3px solid #fff4f8!important;box-shadow:0 0 0 3px #ff8fb455,0 6px 20px #8f1d4a66!important;animation:mvdoor 2.4s ease-in-out infinite}
 @keyframes mvdoor{50%{box-shadow:0 0 0 7px #ff8fb422,0 6px 22px #8f1d4a77}}
@@ -68,4 +16,4 @@ body.touch #mvt-chip{width:64px;height:64px;top:calc(var(--top,20px) + 46px)!imp
 body.touch #mvt-chip>span{font-size:10.5px}body.touch #mvt-chip>span .d{font-size:22px}
 /* 왁뿌 타워 안 휴대폰: 실시간 순위를 위쪽 막대 아래로 */
 @media (max-width:640px){#mvt-rank{top:calc(max(14px,env(safe-area-inset-top)) + 74px)!important}}
-body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#mvgb:not([hidden])) .mvfloat,body:has(dialog[open]) .mvfloat,body:has(#chat:not([hidden])) .mvworldbtn,body:has(#mvshop:not([hidden])) .mvfloat{display:none}
+body:not(:has(#dock)) .mvfloat,body:has(#mvt:not([hidden])) .mvfloat,body:has(#mvgb:not([hidden])) .mvfloat,body:has(dialog[open]) .mvfloat,body:has(#chat:not([hidden])) .mvworldbtn{display:none}

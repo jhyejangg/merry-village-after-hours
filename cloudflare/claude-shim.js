@@ -55,9 +55,9 @@
     // 통계용: 지금 있는 장소가 바뀌면 서버에만 알린다 (게임을 떠난 장소 집계, src/stats.js)
     let spot = "";
     const where = () => {
-      const b = document.body, v = b.dataset.view, shop = document.getElementById("mvshop");
+      const b = document.body, v = b.dataset.view;
       if (v !== "room") return v === "make" ? "make" : "start";
-      return b.classList.contains("mvtower") ? "tower" : shop && !shop.hidden ? "shop" : window.mvRiding ? "train" : b.dataset.club === "1" ? "club" : "living";
+      return b.classList.contains("mvtower") ? "tower" : window.mvRiding ? "train" : b.dataset.club === "1" ? "club" : "living";
     };
     setInterval(() => { const w = where(); if (w !== spot) { spot = w; s.send({ t: "spot", s: w }, true); } }, 1000);
     // 너무 자주 보내지 않게 0.08초에 한 번으로 묶는다 (마지막 상태는 꼭 보낸다)

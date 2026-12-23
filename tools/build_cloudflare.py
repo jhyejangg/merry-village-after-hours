@@ -1,7 +1,7 @@
 # Cloudflare 버전 만들기: index.html(+ 팀원 파일)을 cloudflare/public/에 모으고,
 # Claude 전용 기능 대신 cloudflare/claude-shim.js를 쓰게 한다.
 # 실행: cd cloudflare && npm run build   (또는 python3 tools/build_cloudflare.py)
-import json, os, re, shutil
+import os, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CF = os.path.join(ROOT, 'cloudflare')
@@ -27,16 +27,10 @@ page = sub(page, "Send this page\\u0027s link with Claude\\u0027s Share button."
 # 방문 통계(GA4)
 GA4 = open(os.path.join(CF, 'ga4-snippet.html'), encoding='utf8').read()
 assert 'googletagmanager' not in page
-# 상점의 스킨 이름(순서대로)을 통계에 쓴다
-shop = open(os.path.join(ROOT, 'tools', 'shop.html'), encoding='utf8').read()
-skins = re.findall(r'\bko:"([^"]+)"', shop[shop.index('var SK=['):shop.index('var PRICE=')])
-assert len(skins) >= 3
-GA4 = sub(GA4, '__SKINS__', json.dumps(skins, ensure_ascii=False), 1)
 page = sub(page, '</head>', GA4 + '</head>', 1)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf8').write(page)
 
 shutil.copy(os.path.join(CF, 'claude-shim.js'), OUT)
-shutil.copytree(os.path.join(ROOT, 'skins'), os.path.join(OUT, 'skins'))
 extra = os.path.join(CF, 'extra')
 for name in os.listdir(extra):
     if name == 'README.md' or name.startswith('.'):

@@ -1,5 +1,5 @@
 <style>
-/* 1층 왼쪽 메뉴: 상단 버튼 줄 아래에 세로로 (트리 기차, 방명록, 촛대리 상점) */
+/* 1층 왼쪽 메뉴: 상단 버튼 줄 아래에 세로로 (트리 기차, 방명록) */
 #trainbox{position:absolute;z-index:4;left:var(--edge,3vw);top:calc(var(--top,20px) + 100px);display:flex;flex-direction:column;align-items:flex-start;gap:7px;animation:enter .22s ease both}
 #trainbox .grp{display:contents}
 #trainbox[hidden]{display:none}
@@ -7,11 +7,10 @@ body:has(dialog[open]) #trainbox,body:has(#mvgb:not([hidden])) #trainbox{display
 #trainbox button{font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:24px;background:var(--panel,#171830cc);border:1px solid var(--line,#f5e9d38a);color:#fff6df;font-size:13.5px;font-weight:700;white-space:nowrap;backdrop-filter:blur(10px);box-shadow:0 4px 18px #0003}
 #trainbox .tr{background:var(--ch);border-color:#f8d692ab}
 #trainbox .tr.on{background:#5b2d8e;border-color:#e6c4ff}
-#trainbox .shopbtn{background:linear-gradient(120deg,#8f293bdd,#b0477edd);border-color:#ffd98a}
 #trainbox .e{font-size:16px;line-height:1}
 body.touch #trainbox{top:calc(var(--top,20px) + 88px);gap:6px}
 body.touch #trainbox button{min-height:34px;padding:0 11px;font-size:12px}
-body:has(#mvgb:not([hidden])) #mvt-chip,body:has(#mvshop:not([hidden])) #mvt-chip{display:none!important}
+body:has(#mvgb:not([hidden])) #mvt-chip{display:none!important}
 body:has(#mvgb:not([hidden])) #joy{display:none!important}
 body.touch:has(#mvgb:not([hidden])) #dock{visibility:hidden}
 #mvgb{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px);width:min(460px,calc(100% - 20px));background:#171830f2;border:1px solid #fce7c4;border-radius:16px;padding:12px;color:#fff1d8;box-shadow:0 8px 30px #0a0d23aa}
@@ -105,7 +104,7 @@ body.touch #mvgb{left:0;right:0;transform:none;width:auto;bottom:0;border-radius
   for(var li=0;li<7;li++)k.be(e,k.Je([0xffd166,0xe2455a,0x7fe3a8][li%3]),-GBW.w/2+li*GBW.w/6,GBW.y+GBW.h/2+.16,.06,.045);
   drawBoard();
   place(clock());
-  try{window.mvShopKit&&window.mvShopKit(k)}catch(e){console.warn(e)}
+  try{window.mvNpcKit&&window.mvNpcKit(k)}catch(e){console.warn(e)}
   // 게임이 케이크를 다 그린 뒤, 화면에 그리기 직전에 탄 사람을 기차 위로 옮긴다
   var before=b.onBeforeRender;
   b.onBeforeRender=function(r,sc,cam){try{frame(cam)}catch(e){}return before.apply(this,arguments)};
