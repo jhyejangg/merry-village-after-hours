@@ -37,7 +37,39 @@ Cloudflare 버전만 기록한다. Claude 아티팩트 버전과 localhost는 �
 | house_tour_select | 가고 싶은 곳을 골랐다 (spot 값) |
 | invite_open / invite_link_copy / invite_card_create | 공유 창 열기 / 링크 복사 / 초대장 이미지 만들기 |
 | card_download | 카드 저장을 눌렀다 |
+| train_ride | 트리 기차에 실제로 올라탔다 |
+| guestbook_open / guestbook_write | 방명록 열기 / 방명록 붙이기 |
+| shop_open | 촛대리 상점을 열었다 (place: `shop` 1층 상점, `decorate` 꾸미기의 스페셜 탭에서) |
+| skin_click | 유료 스킨을 눌렀다 (skin: 스킨 이름, place: `shop` 상점 안, `decorate` 스페셜 탭) |
+| premium_click | 구독하기를 눌렀다 (실제 결제는 없다) |
+| tower_enter / tower_top | 왁뿌 타워에 들어갔다 / 정상에 도착했다 |
+| tower_time | 타워에 머문 시간. tower_seconds(초)를 나눠 보내니 **모두 더해서** 본다. 다른 앱·탭을 보는 동안은 뺀다 |
 | party_leave | 처음 화면으로 나갔다 |
+
+## GA4에 등록할 것 (관리 > 맞춤 정의)
+
+등록한 뒤의 데이터부터 보고서에 나온다.
+
+| 종류 | 이름 | 이벤트 매개변수 | 범위·단위 |
+| --- | --- | --- | --- |
+| 맞춤 측정기준 | 스킨 이름 | `skin` | 이벤트 |
+| 맞춤 측정기준 | 누른 곳 | `place` | 이벤트 |
+| 맞춤 측정기준 | 가고 싶은 곳 | `spot` | 이벤트 |
+| 맞춤 측정기준 | 춤 번호 | `dance` | 이벤트 |
+| 맞춤 측정항목 | 타워 체류 시간 | `tower_seconds` | 이벤트, 단위 초 |
+
+- 기능별 사용률 = 그 이벤트의 총 사용자 ÷ `party_enter`의 총 사용자
+- 상점 열람 후 스킨 클릭 = place가 `shop`인 `skin_click`
+- 타워 평균 체류 시간 = `tower_seconds` 합계 ÷ `tower_enter` 이벤트 수
+
+## 동시 접속자와 떠난 장소 (GA4가 아니라 우리 서버)
+
+https://merry-village.merry-village.workers.dev/stats (엑셀용: `/stats.csv`). 비밀번호가 없어 주소를 아는 사람은 볼 수 있다. 숫자만 있고 닉네임·채팅은 없다.
+
+- 동시 접속자: 게임 페이지를 열어 둔 사람 수(초대장만 본 사람은 제외)의 시간별 최댓값. 모든 방을 더하고, 한 사람이 창을 여러 개 열어도 한 명으로 센다.
+- 떠난 장소: 연결이 끊길 때 마지막으로 있던 곳. 같은 창이 다시 연결되면 떠난 기록을 지운다. 90일 동안 보관한다.
+- `?room=gatest`로 시작하는 방은 시험용이라 이 통계에서 뺀다 (GA4에는 기록된다).
+- 코드: `cloudflare/src/stats.js`, `worker.js`의 "접속 통계" 부분
 
 ## 확인하는 법
 

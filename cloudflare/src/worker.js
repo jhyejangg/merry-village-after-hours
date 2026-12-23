@@ -2,8 +2,10 @@
 // - /audio/*      : 음악 파일 (곡 중간부터 듣도록 Range 요청 지원)
 // - 그 밖의 주소: public/ 폴더의 게임 파일을 그대로 보낸다
 // - /ws/room:<이름> : 같은 방에 있는 사람들의 위치·상태(presence)를 실시간으로 주고받는다
+// - /stats, /stats.csv : 동시 접속자와 떠난 장소 통계 (stats.js)
 // - /ws/db         : 방명록처럼 모두가 함께 보는 저장소 (하나뿐인 저장소)
 import { DurableObject } from "cloudflare:workers";
+import { SPOTS, statsReport, statsRead, statsCsv, statsPage } from "./stats.js";
 
 const NAME_OK = /^(room:[a-z0-9_-]{1,32}|db)$/i;
 
@@ -17,6 +19,13 @@ export default {
       return env.ROOMS.get(env.ROOMS.idFromName(name.toLowerCase())).fetch(req);
     }
     if (url.pathname.startsWith("/audio/")) return audio(req, env);
+    if (url.pathname === "/stats" || url.pathname === "/stats.csv") {
+      const d = JSON.parse(await env.ROOMS.get(env.ROOMS.idFromName("stats")).statsRead());
+      const csv = url.pathname === "/stats.csv";
+      const headers = { "Cache-Control": "no-store", "Content-Type": csv ? "text/csv; charset=utf-8" : "text/html; charset=utf-8" };
+      if (csv) headers["Content-Disposition"] = 'attachment; filename="merry-village-stats.csv"';
+      return new Response(csv ? statsCsv(d) : statsPage(d), { headers });
+    }
     return env.ASSETS.fetch(req);
   },
 };
@@ -53,6 +62,8 @@ const RATE = 20;                 // 1초에 채워지는 개수
 const BURST = 40;                // 한꺼번에 몰아 보낼 수 있는 개수
 const KICK_DROPS = 100;          // 10초 안에 이만큼 넘치면 연결을 끊는다
 const SAY_GAP = 1500;            // 말풍선(채팅)은 1.5초에 하나 (게임은 2초에 하나만 보낸다)
+const REPORT_EVERY = 5 * 60e3;   // 사람이 있는 방은 5분마다 접속자 수를 다시 알린다
+const NO_STATS = /^room:gatest/;  // 시험용 방은 통계에서 뺀다
 const SEG = /^[A-Za-z0-9_-]{1,64}$/;
 const FIELD = /^[A-Za-z0-9_]{1,32}$/;
 
@@ -81,10 +92,42 @@ export class Room extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ peer, uid, p: {}, at: Date.now(), subs: {}, lastWrite: 0 });
+    server.serializeAttachment({ peer, uid, p: {}, at: Date.now(), subs: {}, lastWrite: 0, room: isRoom });
+    if (isRoom) this.ctx.waitUntil(this.joined(decodeURIComponent(url.pathname.slice(4)).toLowerCase(), peer));
     server.send(JSON.stringify({ t: "peers", peers: this.peers(server) }));
     return new Response(null, { status: 101, webSocket: client });
   }
+
+  // ---- 접속 통계: 어떤 오류가 나도 게임에는 영향이 없게 한다 ----
+  async joined(name, peer) {
+    try {
+      if (await this.ctx.storage.get("room") !== name) await this.ctx.storage.put("room", name);
+      if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Date.now() + REPORT_EVERY);
+    } catch {}
+    await this.report({ back: peer });
+  }
+  async report(extra, except) {
+    try {
+      const room = await this.ctx.storage.get("room");
+      if (!room || NO_STATS.test(room)) return;
+      // 같은 사람이 창을 여러 개 열어도 한 명으로 센다
+      const online = new Set(), party = new Set();
+      for (const ws of this.ctx.getWebSockets()) {
+        const a = this.att(ws);
+        if (ws === except || a.left || !a.uid) continue;
+        online.add(a.uid);
+        if (a.spot && a.spot !== "start" && a.spot !== "make") party.add(a.uid);
+      }
+      await this.env.ROOMS.get(this.env.ROOMS.idFromName("stats")).statsReport({ room, online: online.size, party: party.size, ...extra });
+      return online.size;
+    } catch (e) { console.warn("stats", e); }
+  }
+  async alarm() {
+    await this.report();
+    if (this.ctx.getWebSockets().length) await this.ctx.storage.setAlarm(Date.now() + REPORT_EVERY);
+  }
+  statsReport(r) { statsReport(this.sql, r); }
+  statsRead() { return JSON.stringify(statsRead(this.sql)); }
 
   att(ws) { return ws.deserializeAttachment() || {}; }
 
@@ -140,6 +183,15 @@ export class Room extends DurableObject {
       a.p = m.p; a.at = now;
       ws.serializeAttachment(a);
       this.broadcast({ t: "p", peer: a.peer, presence: a.p, at: a.at }, ws);
+      return;
+    }
+
+    // 지금 있는 장소 (통계용: 다른 사람에게 보내지 않는다)
+    if (m.t === "spot") {
+      if (!a.room || typeof m.s !== "string" || !Object.hasOwn(SPOTS, m.s) || m.s === a.spot) return;
+      const inside = s => !!s && s !== "start" && s !== "make", moved = inside(a.spot) !== inside(m.s);
+      a.spot = m.s; ws.serializeAttachment(a);
+      if (moved) await this.report();
       return;
     }
 
@@ -226,11 +278,17 @@ export class Room extends DurableObject {
     }
   }
 
-  async webSocketClose(ws) { this.leave(ws); }
-  async webSocketError(ws) { this.leave(ws); }
-  leave(ws) {
+  async webSocketClose(ws) { await this.leave(ws); }
+  async webSocketError(ws) { await this.leave(ws); }
+  async leave(ws) {
     const a = this.att(ws);
+    if (a.left) return;
     if (a.peer) this.broadcast({ t: "bye", peer: a.peer }, ws);
+    try { ws.serializeAttachment({ ...a, left: true }); } catch {}
     try { ws.close(1000, "bye"); } catch {}
+    if (!a.room) return;
+    // 같은 창이 이미 다시 붙어 있으면 떠난 것이 아니다
+    const again = this.ctx.getWebSockets().some(o => o !== ws && !this.att(o).left && this.att(o).peer === a.peer);
+    await this.report(again ? {} : { left: { peer: a.peer, spot: a.spot || "start" } }, ws);
   }
 }

@@ -310,6 +310,7 @@ function hud(){
   }else c.className="";
 }
 function finish(){
+  window.dispatchEvent(new Event("mv-tower-top")); // 방문 통계(ga4-snippet.html)
   S.done=true;var sec=Math.floor(S.clock),t=Math.floor(sec/60)+tx("분 ","m ")+(sec%60)+tx("초","s");
   if(!window.__mvTowerPhoto){window.__mvTowerPhoto=1;chime();setTimeout(function(){try{photo(t)}catch(e){console.warn("[tower] photo",e)}},350)}
   else{chime();toast(tx("정상 도착! ","Summit! ")+t)}

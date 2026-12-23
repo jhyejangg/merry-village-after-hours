@@ -54,6 +54,46 @@
     // 채팅(말풍선)을 보냈을 때: claude-shim.js가 알려 준다. 내용과 닉네임은 보내지 않고 횟수만 센다
     window.addEventListener('mv-chat-send',function(){track('chat_send')});
 
+    // 방명록, 상점, 유료 스킨. 스킨 이름 목록은 만들 때 tools/shop.html에서 가져온다
+    var SKINS=__SKINS__,shopFrom='shop';
+    document.addEventListener('click',function(e){
+      var t=e.target;if(!t.closest)return;var b;
+      if(t.closest('[data-tr="gb"]'))track('guestbook_open');
+      else if((b=t.closest('#mvgb [data-gb]'))&&/^\d+$/.test(b.dataset.gb))setTimeout(function(){
+        var g=document.getElementById('mvgb');if(g&&g.hidden)track('guestbook_write'); // 실제로 붙였을 때만 창이 닫힌다
+      },0);
+      else if(b=t.closest('[data-sp]')){shopFrom='decorate';track('skin_click',{skin:SKINS[+b.dataset.sp]||'',place:'decorate'})}
+      else if(b=t.closest('#mvshop .sk'))track('skin_click',{skin:SKINS[+b.dataset.i]||'',place:'shop'});
+      else if(t.closest('#mvshop .buy'))track('premium_click');
+    },true);
+    // 상점 창은 처음 열 때 만들어진다
+    var shopOpen=false;
+    function shopCheck(){
+      var s=document.getElementById('mvshop'),o=!!s&&!s.hidden;
+      if(o&&!shopOpen)track('shop_open',{place:shopFrom});
+      if(o!==shopOpen){shopOpen=o;shopFrom='shop'}
+    }
+    var shopWait=new MutationObserver(function(){
+      var s=document.getElementById('mvshop');if(!s)return;
+      shopWait.disconnect();new MutationObserver(shopCheck).observe(s,{attributes:true,attributeFilter:['hidden']});shopCheck();
+    });
+    shopWait.observe(document.body,{childList:true});
+
+    // 왁뿌 타워: 들어감, 정상 도착, 머문 시간(초). 다른 앱이나 탭을 보는 동안은 빼고 잰다.
+    // 나가거나 화면을 가릴 때마다 그때까지의 시간을 나눠 보낸다: 모두 더하면 전체 시간이다
+    var inTower=false,since=0;
+    function towerTime(){if(!since)return;var n=Math.round((Date.now()-since)/1000);since=0;if(n>0)track('tower_time',{tower_seconds:n})}
+    window.addEventListener('mv-tower-top',function(){track('tower_top')});
+    document.addEventListener('visibilitychange',function(){if(document.hidden)towerTime();else if(inTower&&!since)since=Date.now()});
+    window.addEventListener('pagehide',towerTime);
+    // 트리 기차: 실제로 올라탔을 때
+    var riding=false;
+    setInterval(function(){var r=!!window.mvRiding;if(r&&!riding)track('train_ride');riding=r},500);
+    new MutationObserver(function(){
+      var t=document.body.classList.contains('mvtower');if(t===inTower)return;inTower=t;
+      if(t){since=document.hidden?0:Date.now();track('tower_enter')}else towerTime();
+    }).observe(document.body,{attributes:true,attributeFilter:['class']});
+
     // 화면이 실제로 바뀌었을 때(버튼만 누르고 실패한 것은 세지 않는다)
     new MutationObserver(function(){
       var d=document.body.dataset;
