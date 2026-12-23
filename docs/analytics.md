@@ -10,9 +10,9 @@ Cloudflare 버전만 기록한다. Claude 아티팩트 버전과 localhost는 �
 | 스레드 글 | https://merry-village.merry-village.workers.dev/invite?utm_source=threads&utm_medium=social&utm_campaign=xmas_party&utm_content=post |
 | 스레드 프로필 | https://merry-village.merry-village.workers.dev/invite?utm_source=threads&utm_medium=social&utm_campaign=xmas_party&utm_content=profile |
 | 인스타그램 스토리 | https://merry-village.merry-village.workers.dev/invite?utm_source=instagram&utm_medium=social&utm_campaign=xmas_party&utm_content=story |
-| 인스타그램 피드 | https://merry-village.merry-village.workers.dev/invite?utm_source=instagram&utm_medium=social&utm_campaign=xmas_party&utm_content=feed |
 | 인스타그램 릴스 | https://merry-village.merry-village.workers.dev/invite?utm_source=instagram&utm_medium=social&utm_campaign=xmas_party&utm_content=reels |
-| 인스타그램 프로필 | https://merry-village.merry-village.workers.dev/invite?utm_source=instagram&utm_medium=social&utm_campaign=xmas_party&utm_content=profile |
+| X | https://merry-village.merry-village.workers.dev/invite?utm_source=x&utm_medium=social&utm_campaign=xmas_party |
+| 커뮤니티 | https://merry-village.merry-village.workers.dev/invite?utm_source=community&utm_medium=social&utm_campaign=xmas_party |
 | 카카오톡 | https://merry-village.merry-village.workers.dev/invite?utm_source=kakaotalk&utm_medium=message&utm_campaign=xmas_party |
 | 바이브차트 | https://merry-village.merry-village.workers.dev/?utm_source=vibechart&utm_medium=referral&utm_campaign=xmas_party |
 | 바이브코드 | https://merry-village.merry-village.workers.dev/?utm_source=vibecode&utm_medium=referral&utm_campaign=xmas_party |
