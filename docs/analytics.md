@@ -30,6 +30,7 @@ Cloudflare 버전만 기록한다. Claude 아티팩트 버전과 localhost는 �
 | cake_decorate_start | 케이크 꾸미기를 시작했다 |
 | party_enter | 파티에 실제로 들어갔다 |
 | candle_send / heart_send / slice_send | 초, 하트, 한 조각을 실제로 건넸다 |
+| chat_send | 채팅(말풍선)을 보냈다. 직접 입력과 빠른 문구 버튼 모두. 내용은 보내지 않는다 |
 | photo_complete | 기념사진이 생겼다 |
 | club_visit | 2층 클럽에 갔다 |
 | dance_click / music_change | 춤을 골랐다(dance 값은 춤 번호) / 음악을 바꿨다 |

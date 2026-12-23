@@ -51,6 +51,9 @@
       else if(a.indexOf('tour-')===0)track('house_tour_select',{spot:a.slice(5)});
     },true);
 
+    // 채팅(말풍선)을 보냈을 때: claude-shim.js가 알려 준다. 내용과 닉네임은 보내지 않고 횟수만 센다
+    window.addEventListener('mv-chat-send',function(){track('chat_send')});
+
     // 화면이 실제로 바뀌었을 때(버튼만 누르고 실패한 것은 세지 않는다)
     new MutationObserver(function(){
       var d=document.body.dataset;

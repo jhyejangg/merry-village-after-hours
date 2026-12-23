@@ -60,7 +60,8 @@
       s.send({ t: "presence", p: mine }, true);
     }
     return {
-      presence: async p => { mine = { ...mine, ...p }; for (const k in p) if (p[k] === null) delete mine[k]; push(); fire(); },
+      // 게임은 말풍선을 새로 보낼 때만 say를 넘긴다: 연결돼 있으면 통계(ga4-snippet.html)에 횟수만 알린다 (내용은 넘기지 않는다)
+      presence: async p => { if (p.say && s.ready()) window.dispatchEvent(new Event("mv-chat-send")); mine = { ...mine, ...p }; for (const k in p) if (p[k] === null) delete mine[k]; push(); fire(); },
       peers: () => cur,
       onPeers: f => { subs.push(f); setTimeout(() => f({ peers: cur, joined: cur, left: [], updated: [] })); return () => { subs = subs.filter(x => x !== f); }; },
       connected: () => s.ready(),
