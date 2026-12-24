@@ -19,6 +19,8 @@ os.makedirs(OUT)
 page = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
 # 연결층을 게임보다 먼저 읽는다
 page = sub(page, '<head>', '<head>\n<script src="/claude-shim.js"></script>', 1)
+# 바이브차트 작업자 인증 태그: 첫 화면 <head> 맨 앞에 둔다
+page = sub(page, '<head>', '<head>\n<meta name="vibe-chart-verify" content="BYQYoTthGzwqO43pXUa9hHRu">', 1)
 # 공유: Claude 공유 버튼 대신 이 사이트 주소를 복사하게 한다.
 # 내가 들어온 채널의 utm은 빼고 '친구 초대' utm을 붙인다 (방 이름 ?room= 은 남긴다)
 page = sub(page, 'ps=!1;to="";', 'ps=!1;to=(()=>{let u=new URL(location.origin+location.pathname),r=new URLSearchParams(location.search).get("room");r&&u.searchParams.set("room",r);u.searchParams.set("utm_source","friend");u.searchParams.set("utm_medium","invite");u.searchParams.set("utm_campaign","xmas_party");return u.href})();', 2)
